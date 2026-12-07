@@ -18,7 +18,7 @@
 - **人格层与方法层解耦**：用同一套实战语料拆出两条产线——「数字分身」负责语气与判断口径，「专项专家 / 九人团队」剥离人格、沉淀为可直接落地的诊断树、阈值表、话术骨架与合规红线。
 - **工程化与纪律约束**：缺后台读数一律标「待补」不虚构；核心 ROI 测算与话术合规扫描脚本均基于 Python 3.8+ 零外部依赖，并接入全仓 CI 自动校验与隐私防泄露扫描。
 
-**快捷入口**：[📖 完整文档（Wiki）](https://github.com/likanghebei/livestream-agent-skills/wiki) · [🚀 最新版本（v1.1.0）](https://github.com/likanghebei/livestream-agent-skills/releases/tag/v1.1.0) · [🧭 安装指南](https://github.com/likanghebei/livestream-agent-skills/wiki/Installation-Guide) · [🤝 维护与真源规范](./CONTRIBUTING.md)
+**快捷入口**：[📖 完整文档（Wiki）](https://github.com/likanghebei/livestream-agent-skills/wiki) · [🚀 最新版本（v1.2.0）](https://github.com/likanghebei/livestream-agent-skills/releases/tag/v1.2.0) · [🧭 安装指南](https://github.com/likanghebei/livestream-agent-skills/wiki/Installation-Guide) · [🤝 维护与真源规范](./CONTRIBUTING.md)
 
 ---
 
@@ -26,7 +26,7 @@
 
 | 目录 | 版本 | 类型 | 核心能力 |
 |---|---|---|---|
-| [livestream-commerce-team](./livestream-commerce-team) | `v2.1.0` | Team（1 主管 + 8 专岗） | 九人直播运营团队（插件 ID：`livestream-commerce-master`）：诊断、货盘、投流、话术、场控、违规复盘、口播脚本、素材诊断；v2.1.0 升级纯岗位对外交付（零子 Agent 外泄）与高可读性 HTML 版面规范 |
+| [livestream-commerce-team](./livestream-commerce-team) | `v2.4.2` | Team（1 主管 + 8 专岗） | 九人直播运营团队（插件 ID：`livestream-commerce-master`）：诊断、货盘、投流、话术、场控、违规复盘、口播脚本、素材诊断；v2.4.2 新增零依赖单文件 HTML 渲染器（防外泄拦截 + `--require-field-pack` / `--max-todos` 门禁）、现场执行包强制全量汇编、指令优先级与五关终检、跨层校验与 9 Agent 全量 Eval |
 | [livestream-commerce-operator](./livestream-commerce-operator) | `v3.0.0` | Single Agent | 单人操盘手：账号诊断、货盘排品、投流与 ROI 测算、场次复盘、话术合规扫描 |
 | [live-script-copywriter](./live-script-copywriter) | `v2.0.1` | Single Agent | 直播话术策划：开场钩子、塑品、价格释放、过款编排与十类目合规改写 |
 | [live-compliance-reviewer](./live-compliance-reviewer) | `v2.0.0` | Single Agent | 直播违规复盘：处罚定级、切片时间戳定位、申诉材料、整改 SOP 与账号关联风控 |

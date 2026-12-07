@@ -34,9 +34,15 @@ V43_RULES = [
 ]
 
 
+def strip_stage_tags(text: str) -> str:
+    # 剔除 [互动] / [演示] / 【价格】 等非口播动作标注，避免虚增口播字数
+    return re.sub(r"(?:\[[^\]\n]{1,12}\]|【[^】\n]{1,12}】)", "", text)
+
+
 def count_spoken_chars(text: str) -> int:
-    # 剔除停连符号与标点符号后统计可念字符
-    cleaned = re.sub(r"[|*‖\[\]【】()（）\s，。！？、；：“”\"'：,—\-.%]", "", text)
+    # 先剔除动作标注，再剔除停连符号与标点符号后统计可念字符
+    no_tags = strip_stage_tags(text)
+    cleaned = re.sub(r"[|*‖\[\]【】()（）\s，。！？、；：“”\"'：,—\-.%]", "", no_tags)
     return len(cleaned)
 
 
@@ -59,9 +65,10 @@ def analyze_script(text: str, rate: float = 160.0, target_sec: Optional[float] =
     est_seconds_240 = round(total_chars * 60.0 / 240.0, 1)
     c1_max_chars = math.floor(5.0 * rate / 60.0)
 
-    sentences = split_sentences(text)
+    sentences = split_sentences(strip_stage_tags(text))
     long_14 = []
     long_20 = []
+    comma_over_1 = []
     comma_over_2 = []
     for idx, s in enumerate(sentences, 1):
         c_len = count_spoken_chars(s)
@@ -70,6 +77,8 @@ def analyze_script(text: str, rate: float = 160.0, target_sec: Optional[float] =
             long_14.append({"index": idx, "chars": c_len, "text": s})
         if c_len > 20:
             long_20.append({"index": idx, "chars": c_len, "text": s})
+        if commas > 1:
+            comma_over_1.append({"index": idx, "commas": commas, "text": s})
         if commas > 2:
             comma_over_2.append({"index": idx, "commas": commas, "text": s})
 
@@ -115,10 +124,12 @@ def analyze_script(text: str, rate: float = 160.0, target_sec: Optional[float] =
         "avg_sentence_chars": round(total_chars / len(sentences), 1) if sentences else 0.0,
         "over_14_chars": long_14,
         "over_20_chars": long_20,
+        "over_1_comma": comma_over_1,
         "over_2_commas": comma_over_2,
         "over_4_sentences_no_breath": over_4_no_breath,
         "arabic_digit_warnings": arabic_digit_warnings,
         "v43_pattern_hits": v43_hits,
+        "v43_manual_review_rules": ["subjectless_sentence(无主语句需人工语义核查)"],
         "pronouns": pronouns,
     }
 

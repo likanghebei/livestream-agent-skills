@@ -4,9 +4,9 @@
 
 **为什么设 1+8 编制，又兼顾小团队落地？** 直播运营实战中，货盘选品、付费投流、现场场控最容易因为「一个人兼做三件事」而漏项或算错账。本团内部按 8 个专岗把每个环节做深做全；若你的实际直播间只有 2–4 人，主管李康会在最终交付的分工表里**把 8 岗动作合并映射到实际人头**，标清兼岗方案与不可省略的红线动作。
 
-单域问题直派对应成员，不走团队流程；跨域需求按起盘全案、处罚处置、内容素材线、场次复盘四条预设工作流串场，由主管李康过四关终检后汇编成一份可执行交付物。所有结论挂数字、时间戳或规则条目，动作写到责任人和验收指标。
+单域问题直派对应成员，不走团队流程；跨域需求按起盘全案、处罚处置、内容素材线、场次复盘（含复盘→下场全案筹备融合路由）四条预设工作流串场，由主管李康读回 `_drafts/` 草稿并过五关终检后强制落盘为单文件可执行 HTML 交付物。所有结论挂数字、时间戳或规则条目，动作写到直播间真实岗位、时限和验收指标。
 
-覆盖平台：抖音、视频号与微信小店、快手、淘宝直播。版本：v2.1.0（对外交付全面升级为纯岗位口径、严禁子 Agent 姓名与内部路径外泄，新增高可读性 HTML 版面规范 `html-report-spec.md` 与 6 项视觉自检门禁；1 主管 + 8 专岗共 9 人，支持中小团队兼岗映射；内置多智能体 HANDOFF_BLOCK 与四关终检门禁、竖屏旋转/响度/静默自动探测 `media_probe.py`、词级时间戳 ASR、到店核销 ROI 模型及 `agentskills.io` 规范校验与单元测试）。
+覆盖平台：抖音、视频号与微信小店、快手、淘宝直播。版本：v2.4.2（补齐主管与交接协议对 `--max-todos` 的显式调用绑定；增强 `render_html_report.py` 内部编排词防外泄拦截并收紧 `--require-field-pack` 仅在 checklist 条目内校验三项合规；修复 `checkup_metrics.py` 动作标签误计字数与单逗号超限检查、修复 `roi_calc.py` 核销模式 `return_loss` 透传；升级 `validate_pack.py` 跨层不变量校验并增补 Workflow B / 删边界段 / 跑量区间 3 条 Eval）。
 
 ## 类型
 
@@ -16,7 +16,7 @@ Team 型（专家团，1 主管 + 8 成员，共 9 人）
 
 | 名字 | 职业 | Agent ID | 主责域 | 兼岗覆盖（小团队场景） |
 |---|---|---|---|---|
-| 李康 | 直播运营主管 | `livestream-master-lead` | 判域、分派、串场、汇编、跨域裁决、四关终检 | 负责将 8 岗方案映射给 2–4 人精简团队落地 |
+| 李康 | 直播运营主管 | `livestream-master-lead` | 判域、分派、串场、汇编、跨域裁决、五关终检 | 负责将 8 岗方案映射给 2–4 人精简团队落地 |
 | 李峰 | 电商直播操盘手 | `livestream-operator` | 账号诊断、GMV 目标拆解、全域节奏、场次复盘、冷启陪跑 | 无独立选品/投手时牵头总盘平衡与复盘统筹 |
 | 李琳 | 选品与供应链策划 | `merchandising-planner` | 货盘分层（A/B/C·D·E/F）、选品测款、价格带与毛利、备货动销 | 兼管商品卡基础卖点提炼与赠品成本核算 |
 | 李涛 | 付费投流优化师 | `paid-traffic-buyer` | 千川/ADQ/微信豆/磁力金牛预算、计划搭建、保本 ROI 与止损线 | 兼管投放日报汇总与付费/自然流量结构拆解 |
@@ -35,7 +35,7 @@ Team 型（专家团，1 主管 + 8 成员，共 9 人）
 | A 起盘与操盘全案 | 起号、冷启动、月度目标、按 GMV 排一场 | 李峰（目标/节奏）→ 李琳（货盘/毛利）→ 李涛（投流）＋李悦（话术）＋李晨（场控）→ 李正（合规终审）→ 主管汇编 |
 | B 处罚与违规处置 | 限流、封禁、扣保证金、申诉 | 李正（定级/定位/申诉）＋李峰（自然恢复）＋李涛（投放止损，按需）→ 主管汇编 |
 | C 内容与投放素材线 | 口播稿、15–25s 短片脚本、素材跑不出量 | 写/审稿：李航 → 李锐（有成片时）→ 李正 → 主管汇编；纯成片诊断直派李锐（按需加李正/李涛） |
-| D 场次复盘与下场改动 | 播完了、掉量了、下场怎么改 | 李峰（四维归因）＋按卡点并行调李琳/李涛/李悦/李晨/李锐 → 主管汇编，改动项 ≤5 条 |
+| D 场次复盘与下场改动 | 播完了、掉量了、下场怎么改；或带复盘数据同时要下场全套筹备 | 纯复盘：李峰（四维归因）＋按卡点并行调专岗 → 主管五关终检落盘；显式多清单筹备：3 波次融合并行（Wave 1 李峰+李琳 → Wave 2 李涛+李悦+李晨 → Wave 3 李正+主管读回 `_drafts/` 五关终检强制落盘 HTML） |
 
 单域问题不走团队流程，主管直接调对应成员，避免九个人解决一个人的问题。
 
@@ -43,7 +43,7 @@ Team 型（专家团，1 主管 + 8 成员，共 9 人）
 
 | 技能 | 文件数 | 说明 | 内容 |
 |---|---|---|---|
-| `skills/livestream-ops` | 25 | 含 `roi_calc.py` 与 `handoff-protocol.md` | 速查卡、六类目校准、GMV 拆解、高客单核销与线索链路、多专家交接协议、货盘、五维四率诊断、投流、清单、模板、规则（由李峰/李琳/李涛/李晨按专岗共用） |
+| `skills/livestream-ops` | 27 | 含 `roi_calc.py`、`render_html_report.py` 与 `handoff-protocol.md` | 速查卡、六类目校准、GMV 拆解、高客单核销与线索链路、多专家交接协议、HTML 版面规范、货盘、五维四率诊断、投流、清单、模板、规则（由李峰/李琳/李涛/李晨按专岗共用） |
 | `skills/scriptwriting` | 15 | 含语体规范 | 六段骨架、开场钩子、塑品、价格锚定、憋单逼单、过款 ABC、互动、类目词库、高危改写、念稿停连与去 AI 味 |
 | `skills/violation-review` | 13 | 含三方核验 | 处罚梯度、违规全景、时间戳定位与三方一致核验、申诉举证、整改 SOP、防复发手卡、账号关联 |
 | `skills/script-structure` | 8 | 含 `checkup_metrics.py` | 45–60s 五槽位与四门禁、15–25s S1/S2/S3 信息流骨架与本地推、结构卡、发布前十项体检与 Ask |
@@ -85,26 +85,30 @@ livestream-commerce-master/
 │   ├── violation-review/
 │   ├── script-structure/
 │   └── material-diagnosis/
+├── evals/
+│   └── evals.json
+├── scripts/
+│   └── validate_pack.py
+├── tests/
+│   └── test_scripts.py
 └── avatars/
     ├── team.png
     ├── livestream-master-lead.png
     └── （8 位成员头像）
 ```
 
-## 安装
+## 安装与校验
 
-将本目录复制并命名为 `livestream-commerce-master` 后，放入以下专家插件目录：
-
-- **Windows**：`%USERPROFILE%\.workbuddy\plugins\marketplaces\my-experts\plugins\livestream-commerce-master\`
-- **macOS / Linux**：`~/.workbuddy/plugins/marketplaces/my-experts/plugins/livestream-commerce-master/`
+默认专家包安装目录：`~/.workbuddy/plugins/marketplaces/my-experts/plugins/livestream-commerce-master/`
 
 注：目录名与 `name`、`agentName` 是唯一标识，不随显示名改动；改了会丢专家。
 
-重启客户端后，在「专家中心 → 我的专家」即可看到。
+运行内置规范校验与单元测试（Python 3.8+，零外部依赖）：
 
-## 打包分享
-
-直接将 `livestream-commerce-master` 目录压缩为 `.zip` 分发即可；接收方解压到上述插件目录并重启客户端即可生效。
+```bash
+python scripts/validate_pack.py
+python -m unittest discover tests -v
+```
 
 ## 头像
 

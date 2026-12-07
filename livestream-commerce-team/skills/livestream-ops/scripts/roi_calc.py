@@ -182,6 +182,7 @@ def calc_store_redemption(
     coupon_cvr: float,
     margin: float = 0.45,
     refund_rate: float = 0.10,
+    return_loss: float = 0.35,
     fulfillment_rate: float = 0.03,
     daily_ad: float = 20000.0,
     fixed_cost: float = 0.0,
@@ -196,7 +197,7 @@ def calc_store_redemption(
     redemp_gmv_day = daily_redemptions * redemption_aov
     pay_gpm = round((pay_gmv_day / daily_viewers) * 1000.0, 2)
     redemp_gpm = round((redemp_gmv_day / daily_viewers) * 1000.0, 2)
-    net_rate = margin - refund_rate * 0.35 - fulfillment_rate
+    net_rate = margin - refund_rate * return_loss - fulfillment_rate
     be_roi = round(1.0 / net_rate, 2) if net_rate > 0 else None
     max_uv_cost = round((redemp_gpm / 1000.0) / be_roi, 2) if be_roi else None
     month_net_profit = round((redemp_gmv_day * days) * net_rate - (daily_ad * days) - fixed_cost, 2)
@@ -238,27 +239,10 @@ def decompose_gmv_goal(
         warnings.append(f"客单价单月增幅 {aov_lift}x 超出建议上限 1.3x，需补充组套或切高客单主推款")
     if cvr_lift is not None and cvr_lift > 1.8:
         warnings.append(f"观看转化率单月增幅 {cvr_lift}x 超出极端上限 1.8x，目标可能虚高")
+    elif cvr_lift is not None and cvr_lift > 1.5:
+        warnings.append(f"观看转化率单月增幅 {cvr_lift}x 处于高难度区间（1.5–1.8x），需配套货盘或投流强改")
 
     uv_cap = round((gpm / 1000.0) / breakeven_roi, 2) if (breakeven_roi and breakeven_roi > 0) else None
-
-    sensitivity = []
-    for label, d_margin, d_ret, ad_mult in [
-        ("基准(最严口径)", 0.0, 0.0, 1.0),
-        ("退货率+3pp", 0.0, 0.03, 1.0),
-        ("投放成本+15%", 0.0, 0.0, 1.15),
-        ("毛利率-3pp", -0.03, 0.0, 1.0),
-    ]:
-        s_gmv = base_gmv
-        s_margin = max(0.0, margin + d_margin)
-        s_ret = min(1.0, max(0.0, return_rate + d_ret))
-        s_ad = base_ad * ad_mult
-        s_fee = s_gmv * (platform_fee + host_comm + shipping_ins)
-        s_net = s_gmv * (s_margin - s_ret * return_loss) - s_ad - s_fee - fixed_cost
-        sensitivity.append({
-            "case": label,
-            "net_profit": round(s_net, 2),
-            "net_margin_pct": round((s_net / s_gmv) * 100, 1) if s_gmv else 0.0,
-        })
 
     return {
         "target_gmv": target_gmv,
@@ -361,6 +345,7 @@ def main() -> int:
             coupon_cvr=args.coupon_cvr,
             margin=args.margin,
             refund_rate=args.return_rate,
+            return_loss=args.return_loss,
             fulfillment_rate=args.fulfillment_rate,
             daily_ad=args.daily_ad,
             fixed_cost=args.fixed_cost,

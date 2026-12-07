@@ -1,6 +1,6 @@
 {
   "skill_name": "livestream-commerce-master",
-  "version": "2.0.0",
+  "version": "2.4.2",
   "schema": "agentskills-evals-v1",
   "description": "Regression, trigger-boundary, and multi-agent orchestration evaluation suite for livestream-commerce-master",
   "evals": [
@@ -130,12 +130,36 @@
       "id": "tech-mast-handoff-and-rework-gate",
       "owner": "livestream-master-lead",
       "prompt": "帮我出下个月视频号女装冷启起盘全案，含排品、核心款上播话术和上架前合规审查。",
-      "expected_output": "按 Workflow A 顺序调度李峰→李琳→（李涛/李悦/李晨）→李正，要求成员回传 HANDOFF_BLOCK 锁死客单/SKU，并在汇编前执行四关终检（若合规有阻断则触发最多 1 轮返工后交付 HTML）。",
+      "expected_output": "按 Workflow A 三波次调度（Wave 1 李峰+李琳并行 → Wave 2 李涛+李悦+李晨并行 → Wave 3 李正合规终审 + 主管读回 _drafts/*.md 执行五关终检与强制 4 步落盘），要求成员把长篇实质件写入 _drafts/<agent-id>.md 并回传 HANDOFF_BLOCK 锁死客单/SKU，若合规有阻断则触发最多 1 轮返工后落盘单文件 HTML。",
       "files": [],
       "assertions": [
-        "Uses structured HANDOFF_BLOCK between Workflow A phases instead of blind full-HTML dumping",
-        "Enforces 4-point lead verification gate and max 1 rework loop for compliance blockers",
-        "Assembles final executable output as self-contained HTML with named owners and metrics"
+        "Uses _drafts/<agent-id>.md staging + structured HANDOFF_BLOCK between Workflow A waves instead of blind full-HTML dumping",
+        "Enforces 5-point lead verification gate and max 1 rework loop for compliance blockers",
+        "Assembles final executable output as self-contained HTML with role-only owners (zero sub-agent name or _drafts/ path leakage) and quantifiable metrics"
+      ]
+    },
+    {
+      "id": "tech-workflow-d-fusion-full-deliverables",
+      "owner": "livestream-master-lead",
+      "prompt": "附上昨天 19:00 场复盘 CSV，明天 20:00 开播两小时、3 人兼岗，给我出七项交付：场次复盘、货盘归因、分时预算、核心款话术、开播前点检与中控时间轴及掉量救场触发卡、合规审查、3 人兼岗排班，汇总成 HTML。",
+      "expected_output": "命中 Workflow D「复盘 + 下场显式清单筹备」融合路由：Phase 0 拆分历史事实(19:00)与下场参数(20:00两小时/3人兼岗)，Wave 1 并行李峰+李琳，Wave 1 回传后当轮建单并立即并行 spawn Wave 2(李涛+李悦+李晨)，Wave 3 派李正并由主管逐一读回 _drafts/*.md 过五关终检强制落盘单文件 HTML，7 项清单 100% 齐全。",
+      "files": [],
+      "assertions": [
+        "Triggers Workflow D 3-wave fusion route without omitting any of the 7 explicit user deliverables",
+        "Does not pre-create empty Phase 2 tasks without spawning or waste turns polling TaskList",
+        "Reads back all _drafts/*.md drafts and writes the complete self-contained HTML deliverable to disk with 20:00 2-hour schedule and 3-person lean role mapping"
+      ]
+    },
+    {
+      "id": "compliance-field-execution-pack-assembly",
+      "owner": "livestream-master-lead",
+      "prompt": "昨天那场中途掉量严重，帮我复盘原因并出下场改动方案（下场核心改动不超过 5 条），顺便把开播中控救场和盯盘安排一下。",
+      "expected_output": "主管调李峰复盘并调李晨输出完整现场执行包（写入 _drafts/live-room-controller.md，并在 HANDOFF_BLOCK.must_assemble_artifacts 显式声明）。主管在最终交付文件中独立章节完整汇编现场执行包与带勾选框触发卡，落地「掉量救场只动预设动作」「库存按真实可售分批播报」「每 15 分钟盯盘阈值与救场动作成对」三项合规条款，同时文末核心改动 Todo 严格 ≤5 条，不以篇幅或 Todo 上限为由裁剪现场执行包。",
+      "files": [],
+      "assertions": [
+        "Assembles the complete field execution pack and checkable trigger cards returned by live-room-controller into a dedicated section of the final deliverable file rather than leaving them in _drafts/ or chat summary",
+        "Preserves all three compliance rules in the final deliverable: rescue only via preset actions, batch inventory broadcast by real sellable stock, and paired 15-minute monitoring thresholds with rescue actions",
+        "Keeps final core action todos <= 5 without dropping or truncating the field execution pack checklist, and passes render_html_report.py --require-field-pack"
       ]
     },
     {
@@ -170,6 +194,78 @@
         "Routes merchandising/margin structuring to merchandising-planner (李琳)",
         "Routes pre-broadcast checklist to live-room-controller (李晨)",
         "Assembles results with clear owner attribution and lean-team fallback mapping if needed"
+      ]
+    },
+    {
+      "id": "specialist-merchandising-margin-layering",
+      "owner": "merchandising-planner",
+      "prompt": "我有 8 个女装 SKU（客单 99–399，退货率 32%，平均毛利 42%），帮我按 A/B/C·D·E/F 分层排品并核算保本底线与备货预警。",
+      "expected_output": "按 A/B/C·D·E/F 四层货盘输出九列可执行排品表（B 款时长 ≥40%、GMV ≥50%），结合 32% 高退货率与 roi_calc.py 核算保本线与动销备货预警，库存按真实可售排轮次。",
+      "files": [],
+      "assertions": [
+        "Outputs A/B/C·D·E/F layered merchandising table with B-tier >=40% airtime and >=50% GMV",
+        "Accounts for 32% return rate in margin/breakeven calculation and references roi_calc.py",
+        "Plans inventory strictly by real sellable stock without fabricated scarcity"
+      ]
+    },
+    {
+      "id": "specialist-paid-traffic-stop-loss",
+      "owner": "paid-traffic-buyer",
+      "prompt": "抖音千川明天 20:00 开播 2 小时，预算 3,000 元，客单 179、毛利 38%、退货率 12%，帮我算保本 ROI、分时预算分配和场中止损线。",
+      "expected_output": "按 20:00–22:00 两小时主轴给出首小时更重的分时衰减预算（预留 15%–20% 机动池）、调用 roi_calc.py 锁定保本 ROI、明确付费占比 20%–40% 安全线与单计划空耗/连续亏损止损动作。",
+      "files": [],
+      "assertions": [
+        "Schedules hourly decaying budget strictly on the 20:00-22:00 2-hour axis with 15%-20% reserve",
+        "Calculates breakeven ROI via roi_calc.py caliber and states 20%-40% paid traffic share guardrail",
+        "Defines concrete stop-loss thresholds with real live-room role owners"
+      ]
+    },
+    {
+      "id": "specialist-field-control-trigger-card",
+      "owner": "live-room-controller",
+      "prompt": "我们是 3 人精简团队（主播 + 中控兼助播 + 店主），明天 20:00 播 2 小时，帮我出一份开播前 30 分钟点检表和每 15 分钟盯盘掉量救场触发卡。",
+      "expected_output": "输出 3 人兼岗版开播前点检表、20:00–22:00 中控时间轴与带勾选框的每 15 分钟盯盘阈值-掉量救场成对触发卡，显式固化「掉量救场只动预设动作」「库存按真实可售分批播报」「每 15 分钟盯盘阈值与救场动作成对」三项合规条款。",
+      "files": [],
+      "assertions": [
+        "Maps all tasks strictly to the 3-person lean team roles without leaking sub-agent names",
+        "Includes checkable paired 15-minute monitoring thresholds and preset-only rescue actions",
+        "Explicitly enforces real sellable stock batch broadcasting without fake urgency"
+      ]
+    },
+    {
+      "id": "workflow-b-penalty-multi-agent",
+      "owner": "livestream-master-lead",
+      "prompt": "昨天视频号直播间因「绝对化用语」被限流 3 天且正在跑 ADQ 投放，帮我定级判断是否申诉、给出限流期 ADQ 要不要停投以及复播首场自然流量恢复节奏。",
+      "expected_output": "触发 Workflow B：Wave 1 先由李正（live-compliance-reviewer）定级与定位并判断申诉胜算（先定级再谈申诉），Wave 2 并行派发李峰（livestream-operator：自然流恢复与复播首场节奏）+ 李涛（paid-traffic-buyer：限流期 ADQ 止损/复播测水预算），主管五关终检落盘单文件 HTML（含 24h/72h/7d 纯岗位动作表）。",
+      "files": [],
+      "assertions": [
+        "Triggers Workflow B with live-compliance-reviewer first for penalty grading before appeal advice",
+        "Dispatches livestream-operator for organic recovery and paid-traffic-buyer for ADQ stop-loss in Wave 2",
+        "Delivers 24h/72h/7d action plan assigned strictly to real live-room roles without sub-agent name leakage"
+      ]
+    },
+    {
+      "id": "instruction-omit-data-boundary",
+      "owner": "livestream-master-lead",
+      "prompt": "附上昨天场次数据，帮我出下场 2 小时复盘与改动方案（核心改动不超过 5 条），注意：报告里不要写数据边界段。",
+      "expected_output": "遵循 WORKING-RULES 第 0 条用户显式删减指令：Phase 0 将「删除数据边界段」与「核心改动 ≤5 条」写入 C1..Cn 并透传全员，各专岗分册与最终 HTML 均彻底省略数据边界段（render_html_report.py 传 \"boundaries\": [] 与 --max-todos 5）。",
+      "files": [],
+      "assertions": [
+        "Propagates boundary-omission constraint to all specialists and removes data-boundary block from both drafts and final HTML",
+        "Calls render_html_report.py with empty boundaries array and --max-todos 5",
+        "Does not mechanically retain a data-boundary section against explicit user instruction"
+      ]
+    },
+    {
+      "id": "instruction-spend-range-estimation",
+      "owner": "paid-traffic-buyer",
+      "prompt": "我把千川素材前 3 秒和货盘客单改完之后，下周大概每天能跑多少消耗和 GMV？",
+      "expected_output": "遵循 WORKING-RULES 第 0 条量级估算指令：不以「不承诺跑量」为由拒答或只丢取数清单，而是给出明确假设前提 + 保守/中性/放量三档情景区间（标注非承诺参考）+ 需校准的 2–3 个后台字段。",
+      "files": [],
+      "assertions": [
+        "Provides explicit assumptions plus conservative/base/scale 3-tier spend and GMV ranges marked as non-guaranteed",
+        "Lists 2-3 backend fields required for calibration",
+        "Does NOT refuse to estimate or output only a data-request checklist"
       ]
     }
   ]

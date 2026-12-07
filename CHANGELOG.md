@@ -2,6 +2,19 @@
 
 All notable repository-level changes to `livestream-agent-skills` are documented in this file.
 
+## [v1.2.0] - 2026-12-07
+
+### Pack Updates
+
+- **`livestream-commerce-team` (`v2.1.0` → `v2.4.2` / plugin ID: `livestream-commerce-master`)**：
+  - **新增零依赖单文件 HTML 报告渲染器（`skills/livestream-ops/scripts/render_html_report.py`）**：支持从结构化 JSON 一键渲染自包含 HTML 报告（无外链 CDN、支持打印与移动端自适应），内置中英文子 Agent 与内部编排词（`_drafts/`、`HANDOFF_BLOCK`、`FACTS_LOCK`、`must_assemble_artifacts` 等）防外泄拦截，新增 `--require-field-pack` 现场合规三项硬校验与 `--max-todos` 行动项上限门禁，支持 `"boundaries": []` 按需隐藏数据边界框。
+  - **现场执行包强制全量汇编与编排升级**：升级主管规范（`livestream-master-lead.md`）与多专家交接协议（`handoff-protocol.md`），引入 `must_assemble_artifacts` 字段、3 波次融合并行路由（复盘→下场全案筹备）及主管五关终检；成员回传的开播点检表、中控台本与带勾选框触发卡必须完整写入最终交付物，确保「掉量救场只动预设动作」「库存按真实可售分批播报」「每 15 分钟盯盘阈值与救场动作成对」100% 落地。
+  - **指令优先级与跨阶段口径锁死**：更新 `WORKING-RULES.md` 与全部 9 个 Agent 规范，明确用户显式格式/删减/下场执行参数/量级估算指令高于默认模板与历史数据口径（支持分册与主文档同步删除数据边界段、提供三档假设区间回应跑量估算），并强化 `D1..Dn` 交付物与 `C1..Cn` 硬约束逐条核销。
+  - **确定性脚本修复与工程化质检增强**：
+    - `skills/script-structure/scripts/checkup_metrics.py`：修复动作标注（`[互动]`/`【价格】`）误计入口播字数问题，新增单句超 1 个逗号（`over_1_comma`）检测与无主语句人工复核提示。
+    - `skills/livestream-ops/scripts/roi_calc.py`：修复核销模式 `return_loss` 参数透传，细化转化率月增幅 1.5–1.8x 高难度预警。
+    - `scripts/validate_pack.py`、`evals/evals.json`、`tests/test_scripts.py`：升级跨层不变量自动校验，增补 Workflow B / 删边界段 / 跑量区间 3 条 Eval 用例，并扩充 `render_html_report.py` 等核心脚本单元测试。
+
 ## [v1.1.0] - 2026-12-07
 
 ### Pack Updates

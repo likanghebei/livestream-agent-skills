@@ -93,7 +93,96 @@ def check_pack(root: Path) -> List[str]:
                 if len(rlines) > 100 and not any(re.match(r"^##\s*目录", l) for l in rlines):
                     errors.append(f"超过 100 行缺少目录: {sd.name}/references/{rf.name} ({len(rlines)} 行)")
 
-    # 3. Regression patterns
+    # 2b. Agents frontmatter & skills reference check
+    agents_dir = root / "agents"
+    if agents_dir.exists():
+        for af in sorted(agents_dir.glob("*.md")):
+            araw = af.read_text(encoding="utf-8")
+            am = re.match(r"^---\r?\n([\s\S]*?)\r?\n---", araw)
+            if not am:
+                errors.append(f"agents/{af.name} 缺少 YAML frontmatter")
+                continue
+            afm = am.group(1)
+            anm = re.search(r"^name:\s*(.+)$", afm, re.M)
+            adm = re.search(r"^description:\s*(.+)$", afm, re.M)
+            if not anm:
+                errors.append(f"agents/{af.name} 缺少 name")
+            else:
+                aval = anm.group(1).strip().strip("\"'")
+                if aval != af.stem:
+                    errors.append(f"agents/{af.name} name({aval}) 与文件名({af.stem})不一致")
+            if not adm:
+                errors.append(f"agents/{af.name} 缺少 description")
+            asm = re.search(r"^skills:\s*\[([^\]]*)\]", afm, re.M)
+            if asm:
+                for sk in [s.strip().strip("\"'") for s in asm.group(1).split(",") if s.strip()]:
+                    if not (skills_dir / sk / "SKILL.md").exists():
+                        errors.append(f"agents/{af.name} 引用不存在的 skill: {sk}")
+
+    # 3. Cross-layer invariant checks (manifest <-> agents <-> scripts <-> evals)
+    if plugin_path.exists():
+        plugin = json.loads(plugin_path.read_text(encoding="utf-8"))
+        evals_path = root / "evals/evals.json"
+        evals_data = json.loads(evals_path.read_text(encoding="utf-8")) if evals_path.exists() else {}
+        p_ver = plugin.get("version")
+        if evals_data and evals_data.get("version") != p_ver:
+            errors.append(f"版本不一致: plugin.json({p_ver}) vs evals.json({evals_data.get('version')})")
+        ops_skill = root / "skills/livestream-ops/SKILL.md"
+        if ops_skill.exists():
+            vm = re.search(r'version:\s*["\']?([^\s"\']+)', ops_skill.read_text(encoding="utf-8"))
+            if vm and vm.group(1) != p_ver:
+                errors.append(f"版本不一致: plugin.json({p_ver}) vs skills/livestream-ops/SKILL.md({vm.group(1)})")
+
+        member_ids = [m["id"] for m in plugin.get("members", [])]
+        agent_stems = sorted(p.stem for p in (root / "agents").glob("*.md"))
+        if sorted(member_ids) != agent_stems:
+            errors.append(f"plugin.json members({sorted(member_ids)}) 与 agents/*.md({agent_stems}) 不一致")
+
+        team_info = plugin.get("teamInfo", {})
+        team_ids = sorted([team_info.get("leadAgent", "")] + list(team_info.get("memberAgents", [])))
+        if team_ids != agent_stems:
+            errors.append(f"plugin.json teamInfo({team_ids}) 与 agents/*.md({agent_stems}) 不一致")
+
+        # evals owner validity & full 9-agent coverage
+        if evals_data:
+            eval_owners = {e.get("owner") for e in evals_data.get("evals", [])}
+            unknown_owners = sorted(o for o in eval_owners if o not in set(agent_stems))
+            if unknown_owners:
+                errors.append(f"evals.json 存在未知 owner: {unknown_owners}")
+            uncovered = sorted(set(agent_stems) - eval_owners)
+            if uncovered:
+                errors.append(f"evals.json 未覆盖的 Agent: {uncovered}")
+
+        # render_html_report.py leak list sync & lead CLI flag sync
+        render_py = root / "skills/livestream-ops/scripts/render_html_report.py"
+        if render_py.exists():
+            rtxt = render_py.read_text(encoding="utf-8")
+            for m in plugin.get("members", []):
+                for tok in (m["id"], m["name"]["zh"], m["name"]["en"]):
+                    if tok not in rtxt:
+                        errors.append(f"render_html_report.py 防外泄名单缺少成员标识: {tok}")
+        lead_md = root / "agents/livestream-master-lead.md"
+        if lead_md.exists():
+            ltxt = lead_md.read_text(encoding="utf-8")
+            for flag in ("--require-field-pack", "--max-todos"):
+                if flag not in ltxt:
+                    errors.append(f"agents/livestream-master-lead.md 未绑定渲染脚本校验参数: {flag}")
+
+    # 3b. Backticked path check across ALL markdown files
+    for md in sorted(root.rglob("*.md")):
+        mtxt = md.read_text(encoding="utf-8")
+        for ref in re.findall(r"`((?:skills/|references/|scripts/|agents/|evals/)[^ `\n]+?\.(?:md|py|json))`", mtxt):
+            if "<" in ref or "*" in ref:
+                continue
+            candidates = [root / ref, md.parent / ref, md.parent.parent / ref]
+            if md.parent.name == "agents":
+                for sd in skills_dir.iterdir():
+                    if sd.is_dir():
+                        candidates.append(sd / ref)
+            if not any(c.exists() for c in candidates):
+                errors.append(f"死链: {md.relative_to(root)} -> {ref}")
+
+    # 4. Regression patterns
     forbidden_patterns = [
         ("P0-1 进入率冲突", r"曝光进入率\s*20%"),
         ("P0-2 体验分混用量纲", r"≥4\.6（80 分以上）"),
@@ -101,6 +190,9 @@ def check_pack(root: Path) -> List[str]:
         ("规避指导回流", r"敏感词的三种现场处理|敏感词用拼音(或拆词)?替代"),
         ("违规模板回流", r"山区滞销的农产品|点赞到 1 万发红包|老板你看粉丝这么热情，再多送"),
         ("子Agent外泄规则回流", r"责任人写完整姓名|标注来源成员：跨域汇编时标清"),
+        ("旧门禁口径漂移", r"四关终检|4-point lead evaluator gate"),
+        ("禁写草稿文件反模式回流", r"不要写文件，只在回复正文输出"),
+        ("旧分册汇编冲突回流", r"主文档只放索引与结论"),
     ]
     for md in root.rglob("*.md"):
         text = md.read_text(encoding="utf-8")
