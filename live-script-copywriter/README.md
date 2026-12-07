@@ -82,7 +82,7 @@
 - Windows：`%USERPROFILE%\.workbuddy\plugins\marketplaces\my-experts\plugins\`
 - macOS / Linux：`~/.workbuddy/plugins/marketplaces/my-experts/plugins/`
 
-重启客户端后，在「专家中心 → 我的专家」可见；也可执行 `register_expert.py <专家目录>` 注册。
+重启客户端后，在「专家中心 → 我的专家」可见。
 
 ## 版本
 

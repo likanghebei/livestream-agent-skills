@@ -77,6 +77,10 @@ python -m unittest discover -s livestream-commerce-team/tests -v
 
 ---
 
+## 致谢（Acknowledgments）
+
+感谢 WorkBuddy（Tencent Hunyuan Hy）对仓库工程化、文档与脱敏检查提供优化建议，并协助修复安装文档中不存在的脚本引用。
+
 ## License
 
 作者尚未为该仓库指定开源许可证（All Rights Reserved）。使用、修改或二次分发前请先联系仓库所有者 [@likanghebei](https://github.com/likanghebei)。

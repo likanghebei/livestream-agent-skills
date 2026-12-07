@@ -97,11 +97,7 @@ livestream-commerce-master/
 
 注：目录名与 `name`、`agentName` 是唯一标识，不随显示名改动；改了会丢专家。
 
-注册使其在专家中心可见：
-
-```bash
-python3 scripts/register_expert.py <expert-dir>
-```
+重启客户端后，在「专家中心 → 我的专家」即可看到。
 
 ## 打包分享
 
