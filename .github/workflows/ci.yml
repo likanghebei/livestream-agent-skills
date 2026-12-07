@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Validate all plugin.json manifests and SKILL.md frontmatter
+      - name: Validate all 6 packs (plugin.json, SKILL.md frontmatter & internal links)
         run: |
           python - <<'EOF'
           import json
@@ -29,7 +29,11 @@ jobs:
           root = Path(".")
           errors = []
 
-          for plugin_file in sorted(root.glob("*/.codebuddy-plugin/plugin.json")):
+          plugin_files = sorted(root.glob("*/.codebuddy-plugin/plugin.json"))
+          if not plugin_files:
+              errors.append("No plugin.json files found.")
+
+          for plugin_file in plugin_files:
               pack_dir = plugin_file.parent.parent
               try:
                   data = json.loads(plugin_file.read_text(encoding="utf-8"))
@@ -53,6 +57,7 @@ jobs:
               if avatar and not (pack_dir / avatar).exists():
                   errors.append(f"Missing avatar '{avatar}' referenced by {plugin_file}")
 
+          link_re = re.compile(r"\]\(((?:references|scripts|assets)/[^)\s#]+)")
           for skill_md in sorted(root.glob("*/skills/*/SKILL.md")):
               raw = skill_md.read_text(encoding="utf-8")
               m = re.match(r"^---\r?\n([\s\S]*?)\r?\n---", raw)
@@ -65,12 +70,59 @@ jobs:
               if not re.search(r"^description:\s*\S+", fm, re.M):
                   errors.append(f"Missing 'description' in frontmatter of {skill_md}")
 
+              for rel_target in link_re.findall(raw):
+                  target_path = (skill_md.parent / rel_target).resolve()
+                  if not target_path.exists():
+                      errors.append(f"Broken relative link '{rel_target}' in {skill_md}")
+
           if errors:
               print("Validation errors found:")
               for e in errors:
                   print(f"  - {e}")
               sys.exit(1)
-          print("All plugin.json and SKILL.md checks passed.")
+          print(f"Validated {len(plugin_files)} packs and all SKILL.md files cleanly.")
+          EOF
+
+      - name: Scan for privacy & sanitization leaks
+        run: |
+          python - <<'EOF'
+          import re
+          import sys
+          from pathlib import Path
+
+          root = Path(".")
+          allowlist = {
+              ".gitignore",
+              ".github/workflows/ci.yml",
+          }
+          scan_exts = {".md", ".json", ".py", ".html", ".txt", ".yml", ".yaml"}
+          patterns = [
+              ("Windows user path", re.compile(r"[A-Za-z]:\\Users\\[^\s`\"']+")),
+              ("macOS user path", re.compile(r"/Users/[A-Za-z0-9._-]+/")),
+              ("WeChat wxid", re.compile(r"\bwxid_[A-Za-z0-9_-]{4,}\b")),
+              ("GitHub token", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b")),
+              ("API secret key", re.compile(r"\bsk-[A-Za-z0-9]{20,}\b")),
+              ("Private backup marker", re.compile(r"_tencent_backup|with-corpus")),
+          ]
+
+          hits = []
+          for p in sorted(root.rglob("*")):
+              if not p.is_file() or ".git" in p.parts:
+                  continue
+              rel = p.as_posix()
+              if rel in allowlist or p.suffix.lower() not in scan_exts:
+                  continue
+              text = p.read_text(encoding="utf-8", errors="ignore")
+              for label, pat in patterns:
+                  for m in pat.finditer(text):
+                      hits.append(f"{rel}: [{label}] matched '{m.group(0)}'")
+
+          if hits:
+              print("Privacy/sanitization scan failed:")
+              for h in hits:
+                  print(f"  - {h}")
+              sys.exit(1)
+          print("Privacy & sanitization scan passed with 0 leaks.")
           EOF
 
       - name: Check Python syntax across all scripts
@@ -87,5 +139,7 @@ jobs:
       - name: Run livestream-commerce-team pack validator
         run: python livestream-commerce-team/scripts/validate_pack.py
 
-      - name: Run unit tests
-        run: python -m unittest discover -s livestream-commerce-team/tests -v
+      - name: Run unit tests (team + operator)
+        run: |
+          python -m unittest discover -s livestream-commerce-team/tests -v
+          python -m unittest discover -s livestream-commerce-operator/tests -v

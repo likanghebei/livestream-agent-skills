@@ -38,7 +38,8 @@ livestream-agent-skills/
 ├── my-digital-twin/                # 个人数字分身公开说明
 ├── oral-script-coach/              # 短视频口播脚本教练
 ├── video-ad-teardown/              # 广告素材跑量诊断师（含抽帧与 ASR 脚本）
-├── CONTRIBUTING.md                 # 目录规范与隐私脱敏红线
+├── CONTRIBUTING.md                 # 目录规范、真源映射与隐私脱敏红线
+├── CHANGELOG.md                    # 仓库级版本变更记录
 ├── .gitattributes
 └── .gitignore
 ```
@@ -53,7 +54,10 @@ livestream-agent-skills/
    ```bash
    git clone https://github.com/likanghebei/livestream-agent-skills.git
    ```
-2. 将需要使用的专家包目录（如 `livestream-commerce-team/` 或 `livestream-commerce-operator/`）放入 WorkBuddy / CodeBuddy 的专家插件目录即可加载使用。
+2. 将需要使用的专家包目录复制到 WorkBuddy / CodeBuddy 的专家插件目录，然后**重启客户端**即可加载使用：
+   - **Windows**：`%USERPROFILE%\.workbuddy\plugins\marketplaces\my-experts\plugins\`
+   - **macOS / Linux**：`~/.workbuddy/plugins/marketplaces/my-experts/plugins/`
+   - 注意：`livestream-commerce-team/` 的插件 ID 为 `livestream-commerce-master`，建议放入插件目录时命名为 `livestream-commerce-master/`，以与 `.codebuddy-plugin/plugin.json` 保持一致。
 3. 部分专家包附带零依赖 Python 3.8+ 辅助脚本（如 ROI 测算、合规扫描、视频抽帧与转写），详见各子目录内的 `README.md`。
 4. `my-digital-twin/` 仅提供公开说明，不包含私有语料与可执行导出脚本。
 
@@ -62,6 +66,7 @@ livestream-agent-skills/
 ```bash
 python livestream-commerce-team/scripts/validate_pack.py
 python -m unittest discover -s livestream-commerce-team/tests -v
+python -m unittest discover -s livestream-commerce-operator/tests -v
 ```
 
 ---

@@ -93,7 +93,10 @@ livestream-commerce-master/
 
 ## 安装
 
-专家包目录：`~/.workbuddy\plugins\marketplaces\my-experts\plugins\livestream-commerce-master\`
+将本目录复制并命名为 `livestream-commerce-master` 后，放入以下专家插件目录：
+
+- **Windows**：`%USERPROFILE%\.workbuddy\plugins\marketplaces\my-experts\plugins\livestream-commerce-master\`
+- **macOS / Linux**：`~/.workbuddy/plugins/marketplaces/my-experts/plugins/livestream-commerce-master/`
 
 注：目录名与 `name`、`agentName` 是唯一标识，不随显示名改动；改了会丢专家。
 
@@ -101,9 +104,7 @@ livestream-commerce-master/
 
 ## 打包分享
 
-```bash
-python3 scripts/package_expert.py <expert-dir>
-```
+直接将 `livestream-commerce-master` 目录压缩为 `.zip` 分发即可；接收方解压到上述插件目录并重启客户端即可生效。
 
 ## 头像
 
