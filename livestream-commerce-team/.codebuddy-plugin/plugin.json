@@ -1,7 +1,7 @@
 {
   "name": "livestream-commerce-master",
-  "version": "2.0.0",
-  "description": "A nine-person livestream operations team (1 lead + 8 specialists) led by Li Kang (v2.0.0), covering Douyin, WeChat Channels / WeChat Shop, Kuaishou, and Taobao Live. Splits merchandising, paid traffic, and live-room field control into dedicated roles alongside operations, scripts, compliance, oral video coaching, and ad creative diagnosis — with multi-role fallback mapping for lean teams, structured HANDOFF_BLOCKs, a 4-point lead evaluator gate, cross-platform media probing, deterministic ROI/checkup scripts, and agentskills.io evals.",
+  "version": "2.1.0",
+  "description": "A nine-person livestream operations team (1 lead + 8 specialists) led by Li Kang (v2.1.0), covering Douyin, WeChat Channels / WeChat Shop, Kuaishou, and Taobao Live. Splits merchandising, paid traffic, and live-room field control into dedicated roles alongside operations, scripts, compliance, oral video coaching, and ad creative diagnosis — with role-only deliverables (zero sub-agent name leakage), high-readability HTML report standards, lean-team multi-role mapping, structured HANDOFF_BLOCKs, a 4-point lead evaluator gate, cross-platform media probing, deterministic ROI/checkup scripts, and agentskills.io evals.",
   "author": {
     "name": "likanghebei"
   },
@@ -47,8 +47,8 @@
     "zh": "直播运营团队"
   },
   "displayDescription": {
-    "zh": "李康带队的九人直播运营团队（1 主管 + 8 专岗，v2.0.0）：覆盖总盘操盘、选品供应链、付费投流、直播话术、直播间场控、违规复盘、口播脚本与素材诊断全链路，支持大中型标准编制与中小直播间兼岗映射。内置结构化交接协议、主管四关终检、跨平台视频实测与词级 ASR、核销与体检确定性脚本，覆盖抖音、视频号、快手与淘宝直播。",
-    "en": "Led by Li Kang (v2.0.0), a 9-person livestream operations team (1 lead + 8 specialists) covering operations, merchandising, paid traffic, live scripts, field control, compliance, oral video coaching, and ad creative diagnosis — with lean-team multi-role mapping, structured HANDOFF_BLOCKs, a 4-point lead gate, cross-platform media probing, and deterministic ROI/checkup scripts."
+    "zh": "李康带队的九人直播运营团队（1 主管 + 8 专岗，v2.1.0）：覆盖总盘操盘、选品供应链、付费投流、直播话术、直播间场控、违规复盘、口播脚本与素材诊断全链路，支持大中型标准编制与中小直播间兼岗映射。对外交付严格纯岗位、零子 Agent 姓名外泄，内置高可读性 HTML 版面规范（首屏黄金三件套、粘性目录、语义高亮表、可勾选行动卡）、结构化交接协议、主管四关终检、跨平台视频实测与词级 ASR、核销与体检确定性脚本，覆盖抖音、视频号、快手与淘宝直播。",
+    "en": "Led by Li Kang (v2.1.0), a 9-person livestream operations team (1 lead + 8 specialists) covering operations, merchandising, paid traffic, live scripts, field control, compliance, oral video coaching, and ad creative diagnosis — with role-only deliverables (zero sub-agent leakage), high-readability HTML report standards, lean-team multi-role mapping, structured HANDOFF_BLOCKs, a 4-point lead gate, cross-platform media probing, and deterministic ROI/checkup scripts."
   },
   "avatar": "avatars/team.png",
   "categoryId": "07-SalesCommerce",

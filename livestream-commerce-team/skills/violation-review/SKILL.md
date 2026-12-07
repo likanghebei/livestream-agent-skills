@@ -4,7 +4,7 @@ description: 直播与短视频处罚处置及违规复盘库：抖音/微信小
 compatibility: 全部规范为本地 Markdown，无外部依赖。
 metadata:
   author: likanghebei
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # 直播违规复盘方法论库

@@ -4,7 +4,7 @@ description: 短视频口播稿与信息流短片结构库：45–60s 单人口�
 compatibility: 全部规范为本地 Markdown；可选运行 scripts/checkup_metrics.py（零外部依赖 Python 3.8+）。
 metadata:
   author: likanghebei
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # 短视频脚本结构方法论库

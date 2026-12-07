@@ -4,7 +4,7 @@ description: 直播间带货话术库：单品六段骨架、开场钩子、塑�
 compatibility: 全部规范为本地 Markdown，无外部依赖。
 metadata:
   author: likanghebei
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # 直播话术方法论库

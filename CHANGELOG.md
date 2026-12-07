@@ -2,6 +2,16 @@
 
 All notable repository-level changes to `livestream-agent-skills` are documented in this file.
 
+## [v1.1.0] - 2026-12-07
+
+### Pack Updates
+
+- **`livestream-commerce-team` (`v2.0.0` → `v2.1.0` / plugin ID: `livestream-commerce-master`)**：
+  - **新增统一 HTML 版面与纯岗位交付规范**：沉淀 `skills/livestream-ops/references/html-report-spec.md`，固化「首屏黄金三件套（顶部粘性目录条与打印按钮、结论式标题与拆点卡、4 格核心 KPI 墙、独立数据边界框）」「编号章节头与去竖线语义高亮表」「红删绿替合规改写卡」「可勾选的纯岗位行动卡片」及 6 项视觉自检门禁。
+  - **零子 Agent 外泄与纯岗位口径**：对外交付（标题、正文、行动清单、页脚）严禁出现任何子 Agent 姓名、内部 ID 或中间文件路径；行动项统一改为直播间真实岗位标签（`主播`、`助播`、`中控/场控`、`运营/货盘`、`投手`、`合规`、`店主`，精简团队提供岗位兼岗映射）。
+  - **全团队规则与门禁同步**：更新主管规范（`livestream-master-lead.md`）、全部 8 个专岗 Agent、交接与四关终检协议（`handoff-protocol.md`）、`WORKING-RULES.md` 及 5 个 Skill 的 `SKILL.md` 版本号与索引。
+  - **回归校验增强**：在 `scripts/validate_pack.py` 中新增「子 Agent 外泄规则回流」自动化检查。
+
 ## [v1.0.0] - 2026-12-07
 
 首次公开作品集与工程化里程碑发布，包含 6 个可安装直播电商专家包及 1 份个人数字分身公开说明：

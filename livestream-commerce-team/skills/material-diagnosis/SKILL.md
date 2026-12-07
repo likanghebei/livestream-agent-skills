@@ -4,7 +4,7 @@ description: 竖版短视频广告素材的跑量失败诊断方法论库：跨�
 compatibility: 依赖本地 ffmpeg / ffprobe；ASR 脚本需 faster-whisper + numpy（Python 3.8+）。
 metadata:
   author: likanghebei
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # 广告素材诊断方法论库

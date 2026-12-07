@@ -4,7 +4,7 @@ description: 电商直播操盘方法论库，覆盖抖音/视频号/快手/淘�
 compatibility: 全部规范为本地 Markdown；可选运行 scripts/roi_calc.py（零外部依赖 Python 3.8+）。
 metadata:
   author: likanghebei
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # 直播操盘方法论库
@@ -52,6 +52,7 @@ metadata:
 | `references/wechat-native-ads.md` | 视频号原生广告链路、主体认证、素材、0 曝光排查 | 投 ADQ、广告被驳回 |
 | `references/account-association-check.md` | 10 个账号关联维度、自查表、被关联处理 | 多账号运营、被判关联、申诉 |
 | `references/handoff-protocol.md` | 多专家结构化交接块（HANDOFF_BLOCK）与主管四关终检门禁 | 跨域工作流交接与终检 |
+| `references/html-report-spec.md` | HTML 交付版面规范（首屏黄金三件套、组件、语义配色、可勾选纯岗位清单）与零子 Agent 外泄红线 | 生成任何对外 HTML 报告前必读 |
 | `scripts/roi_calc.py` | 6 口径保本单量、5 情景、敏感性测试、高客单核销与 GMV 拆解脚本（零依赖） | 算保本、算核销、算备货、拆月度 GMV 目标 |
 
 ## 使用顺序
@@ -65,7 +66,7 @@ metadata:
 
 ## 交付格式（默认 HTML）
 
-书面产出默认整理成一份自包含的 HTML 文件交付：样式内嵌、离线可开、深浅色可读，便于转发、存档与投屏。结构按 agent 的「输出规范」执行——结论先行、数据用真实表格、每个结论配动作、以 todo 收尾。用户明确要 PPT/Excel/Word/Markdown/纯文本时按指定格式产出，不反问。对话里只给判断与关键动作的摘要，完整内容留在 HTML 文件里。
+书面产出默认整理成一份自包含的 HTML 文件交付，**严格遵循 `references/html-report-spec.md`**：样式内嵌、离线可开、支持打印；首屏 3 秒抓重点（结论先行拆点卡 + 4 格 KPI 墙 + 独立数据边界框）、长文配粘性目录、去竖线语义高亮表、可勾选纯岗位行动清单。**对外交付严禁出现子 Agent 姓名与 Agent ID，行动项只标直播间真实岗位**。用户明确要 PPT/Excel/Word/Markdown/纯文本时按指定格式产出，不反问。对话里只给判断与关键动作的摘要，完整内容留在 HTML 文件里。
 
 ## 三条硬约束
 
