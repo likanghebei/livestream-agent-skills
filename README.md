@@ -1,33 +1,82 @@
 # livestream-agent-skills
 
-李康（[likanghebei](https://github.com/likanghebei)）做的直播电商 Agent Skill 与专家包，供 WorkBuddy / CodeBuddy 等智能体环境使用，也作为 [Grok for Builders](https://grok.com/builders) 申请的公开作品集。
+[![Validate Packs](https://github.com/likanghebei/livestream-agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/likanghebei/livestream-agent-skills/actions/workflows/ci.yml)
+![Platforms](https://img.shields.io/badge/Platforms-抖音%20%7C%20视频号%20%7C%20快手%20%7C%20淘宝直播-blue)
+![Packs](https://img.shields.io/badge/Expert%20Packs-6%20Installable%20%2B%201%20Overview-green)
 
-Agent skill packs for livestream e-commerce operations, scriptwriting, compliance review, short-video coaching, plus a high-level note on a personal digital-twin workflow.
+李康（[likanghebei](https://github.com/likanghebei)）构建的**直播电商 Agent Skill 与专家包集合**，供 WorkBuddy / CodeBuddy 等智能体环境使用，同时作为 [Grok for Builders](https://grok.com/builders) 申请的公开作品集。
 
-覆盖平台：抖音、视频号 / 微信小店、快手、淘宝直播。
+> Public agent skill & expert packs for livestream e-commerce operations, scriptwriting, compliance review, short-video coaching, and ad creative teardown — plus a sanitized overview of a personal digital-twin workflow.
 
-## Packs
+覆盖平台：**抖音**、**视频号 / 微信小店**、**快手**、**淘宝直播**。
 
-| 目录 | 版本 | 说明 |
-|---|---|---|
-| [livestream-commerce-team](./livestream-commerce-team) | v2.0.0 | 九人直播运营团队（1 主管 + 8 专岗）：诊断、货盘、投流、话术、场控、违规复盘、口播脚本、素材诊断 |
-| [livestream-commerce-operator](./livestream-commerce-operator) | v3.0.0 | 单人操盘手：账号诊断、货盘排品、投流与 ROI、场次复盘、话术合规扫描 |
-| [live-script-copywriter](./live-script-copywriter) | v2.0.1 | 直播话术：开场、塑品、价格释放、过款编排与合规改写 |
-| [live-compliance-reviewer](./live-compliance-reviewer) | — | 违规定级、申诉材料、整改 SOP 与账号关联风控 |
-| [oral-script-coach](./oral-script-coach) | v2.3.0 | 短视频口播：结构拆解、开头钩子、逐秒审稿与发布前体检 |
-| [video-ad-teardown](./video-ad-teardown) | v3.0.0 | 广告素材拆解：抽帧转写与逐秒改法 |
-| [my-digital-twin](./my-digital-twin) | v3.0.0 | 个人数字分身的公开说明（不含私聊语料与导出工具） |
+---
 
-## 使用
+## 专家包一览（Packs）
 
-每个子目录都是可安装的专家包（含 `README.md`、`skills/`、`.codebuddy-plugin/plugin.json`）。把对应目录放到 WorkBuddy / CodeBuddy 的专家插件目录即可。数字分身目录只有公开说明，完整包请在本地安装。
+| 目录 | 版本 | 类型 | 核心能力 |
+|---|---|---|---|
+| [livestream-commerce-team](./livestream-commerce-team) | `v2.0.0` | Team（1 主管 + 8 专岗） | 九人直播运营团队（插件 ID：`livestream-commerce-master`）：诊断、货盘、投流、话术、场控、违规复盘、口播脚本、素材诊断 |
+| [livestream-commerce-operator](./livestream-commerce-operator) | `v3.0.0` | Single Agent | 单人操盘手：账号诊断、货盘排品、投流与 ROI 测算、场次复盘、话术合规扫描 |
+| [live-script-copywriter](./live-script-copywriter) | `v2.0.1` | Single Agent | 直播话术策划：开场钩子、塑品、价格释放、过款编排与十类目合规改写 |
+| [live-compliance-reviewer](./live-compliance-reviewer) | `v2.0.0` | Single Agent | 直播违规复盘：处罚定级、切片时间戳定位、申诉材料、整改 SOP 与账号关联风控 |
+| [oral-script-coach](./oral-script-coach) | `v2.3.0` | Single Agent | 短视频口播教练：结构拆解、前 3 秒钩子、逐秒审稿与发布前十项体检 |
+| [video-ad-teardown](./video-ad-teardown) | `v3.0.0` | Single Agent | 广告素材诊断师：抽帧联系表、带时间戳 ASR 转写与逐秒改法 HTML 报告 |
+| [my-digital-twin](./my-digital-twin) | `v3.0.0` | Public Overview | 个人数字分身与增量自我蒸馏工作流的公开说明（不含私聊语料与导出工具） |
 
-## 未纳入本仓库的内容
+---
+
+## 仓库结构（Repository Structure）
+
+```text
+livestream-agent-skills/
+├── .github/workflows/ci.yml        # 自动校验 plugin.json、SKILL.md、Python 脚本与单测
+├── live-compliance-reviewer/       # 直播违规复盘官
+├── live-script-copywriter/         # 直播话术策划
+├── livestream-commerce-operator/   # 电商直播操盘手（含脱敏说明、ROI 与合规扫描脚本）
+├── livestream-commerce-team/       # 九人直播运营团队（含 pack 校验器与单元测试）
+├── my-digital-twin/                # 个人数字分身公开说明
+├── oral-script-coach/              # 短视频口播脚本教练
+├── video-ad-teardown/              # 广告素材跑量诊断师（含抽帧与 ASR 脚本）
+├── CONTRIBUTING.md                 # 目录规范与隐私脱敏红线
+├── .gitattributes
+└── .gitignore
+```
+
+每个可安装专家包均遵循统一结构：`.codebuddy-plugin/plugin.json`、`README.md`、`WORKING-RULES.md`、`agents/`、`skills/`。
+
+---
+
+## 快速使用（Quick Start）
+
+1. 克隆本仓库：
+   ```bash
+   git clone https://github.com/likanghebei/livestream-agent-skills.git
+   ```
+2. 将需要使用的专家包目录（如 `livestream-commerce-team/` 或 `livestream-commerce-operator/`）放入 WorkBuddy / CodeBuddy 的专家插件目录即可加载使用。
+3. 部分专家包附带零依赖 Python 3.8+ 辅助脚本（如 ROI 测算、合规扫描、视频抽帧与转写），详见各子目录内的 `README.md`。
+4. `my-digital-twin/` 仅提供公开说明，不包含私有语料与可执行导出脚本。
+
+### 本地质量校验
+
+```bash
+python livestream-commerce-team/scripts/validate_pack.py
+python -m unittest discover -s livestream-commerce-team/tests -v
+```
+
+---
+
+## 脱敏与隐私边界（Excluded Content）
+
+为保护个人隐私与客户数据安全，本仓库**严格不包含**以下内容（详见 [CONTRIBUTING.md](./CONTRIBUTING.md) 与 [SANITIZATION-NOTES.md](./livestream-commerce-operator/SANITIZATION-NOTES.md)）：
 
 - 微信聊天语料、真实对话 few-shot、腾讯文档正文
-- 微信号、wxid、本机路径和个人凭证
+- 真实客户/达人账号信息、经营账目与后台数据
+- 微信号、`wxid`、本机路径与个人凭证
 - 本地聊天导出与解析脚本
+
+---
 
 ## License
 
-作者尚未为该仓库指定开源许可证。使用或二次分发前请先联系仓库所有者。
+作者尚未为该仓库指定开源许可证（All Rights Reserved）。使用、修改或二次分发前请先联系仓库所有者 [@likanghebei](https://github.com/likanghebei)。

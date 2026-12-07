@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Build & Archives
+*.zip
+dist/
+output/
+_tmp_*.json
+
+# Private & Local-only Data (never commit)
+.env
+.env.*
+_tencent_backup/
+*-with-corpus*
+*chat_export*
+*private_corpus*

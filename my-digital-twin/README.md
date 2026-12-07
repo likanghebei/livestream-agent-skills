@@ -22,4 +22,4 @@ It is a public overview of 李康's personal digital-twin and livestream-ops exp
 - 真实「对方说 → 我回」few-shot
 - 微信号、wxid、本机路径、导出与解析脚本
 
-如需在本地使用完整专家包，请使用桌面上的 `my-digital-twin-v3.0.0` 安装包，不要把上述材料提交到公开仓库。
+如需在本地使用完整专家包，请使用本地归档的 `my-digital-twin-v3.0.0` 完整安装包，不要把上述材料提交到公开仓库。

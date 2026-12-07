@@ -1,0 +1,91 @@
+name: Validate Packs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate all plugin.json manifests and SKILL.md frontmatter
+        run: |
+          python - <<'EOF'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          root = Path(".")
+          errors = []
+
+          for plugin_file in sorted(root.glob("*/.codebuddy-plugin/plugin.json")):
+              pack_dir = plugin_file.parent.parent
+              try:
+                  data = json.loads(plugin_file.read_text(encoding="utf-8"))
+              except Exception as exc:
+                  errors.append(f"Invalid JSON in {plugin_file}: {exc}")
+                  continue
+
+              for key in ("name", "version", "description"):
+                  if not data.get(key):
+                      errors.append(f"Missing '{key}' in {plugin_file}")
+
+              for agent in data.get("agents", []):
+                  if not (pack_dir / agent).exists():
+                      errors.append(f"Missing agent '{agent}' referenced by {plugin_file}")
+
+              for skill in data.get("skills", []):
+                  if not (pack_dir / skill / "SKILL.md").exists():
+                      errors.append(f"Missing SKILL.md under '{skill}' referenced by {plugin_file}")
+
+              avatar = data.get("avatar")
+              if avatar and not (pack_dir / avatar).exists():
+                  errors.append(f"Missing avatar '{avatar}' referenced by {plugin_file}")
+
+          for skill_md in sorted(root.glob("*/skills/*/SKILL.md")):
+              raw = skill_md.read_text(encoding="utf-8")
+              m = re.match(r"^---\r?\n([\s\S]*?)\r?\n---", raw)
+              if not m:
+                  errors.append(f"Missing YAML frontmatter in {skill_md}")
+                  continue
+              fm = m.group(1)
+              if not re.search(r"^name:\s*\S+", fm, re.M):
+                  errors.append(f"Missing 'name' in frontmatter of {skill_md}")
+              if not re.search(r"^description:\s*\S+", fm, re.M):
+                  errors.append(f"Missing 'description' in frontmatter of {skill_md}")
+
+          if errors:
+              print("Validation errors found:")
+              for e in errors:
+                  print(f"  - {e}")
+              sys.exit(1)
+          print("All plugin.json and SKILL.md checks passed.")
+          EOF
+
+      - name: Check Python syntax across all scripts
+        run: |
+          python - <<'EOF'
+          import py_compile
+          from pathlib import Path
+
+          for py_file in sorted(Path(".").rglob("*.py")):
+              py_compile.compile(str(py_file), doraise=True)
+          print("All Python scripts compiled cleanly.")
+          EOF
+
+      - name: Run livestream-commerce-team pack validator
+        run: python livestream-commerce-team/scripts/validate_pack.py
+
+      - name: Run unit tests
+        run: python -m unittest discover -s livestream-commerce-team/tests -v
