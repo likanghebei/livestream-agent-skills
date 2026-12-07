@@ -3,6 +3,9 @@
 [![Validate Packs](https://github.com/likanghebei/livestream-agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/likanghebei/livestream-agent-skills/actions/workflows/ci.yml)
 ![Platforms](https://img.shields.io/badge/Platforms-抖音%20%7C%20视频号%20%7C%20快手%20%7C%20淘宝直播-blue)
 ![Packs](https://img.shields.io/badge/Expert%20Packs-6%20Installable%20%2B%201%20Overview-green)
+![Built with Antigravity](https://img.shields.io/badge/Built%20with-Google%20Antigravity%20(Gemini)-4285F4?logo=googlegemini&logoColor=white)
+![Assisted by DeepSeek](https://img.shields.io/badge/Assisted%20by-DeepSeek%20Harness-4D6BFE)
+![Assisted by WorkBuddy](https://img.shields.io/badge/Assisted%20by-WorkBuddy-07C160)
 
 李康（[likanghebei](https://github.com/likanghebei)）构建的**直播电商 Agent Skill 与专家包集合**，供 WorkBuddy / CodeBuddy 等智能体环境使用，同时作为 [Grok for Builders](https://grok.com/builders) 申请的公开作品集。
 
