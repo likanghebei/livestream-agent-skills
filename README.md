@@ -7,11 +7,18 @@
 ![Assisted by DeepSeek](https://img.shields.io/badge/Assisted%20by-DeepSeek%20Harness-4D6BFE)
 ![Assisted by WorkBuddy](https://img.shields.io/badge/Assisted%20by-WorkBuddy-07C160)
 
-李康（[likanghebei](https://github.com/likanghebei)）构建的**直播电商 Agent Skill 与专家包集合**，供 WorkBuddy / CodeBuddy 等智能体环境使用，同时作为 [Grok for Builders](https://grok.com/builders) 申请的公开作品集。
+李康（[likanghebei](https://github.com/likanghebei)）基于 **6 年一线直播电商操盘经验（单日最高操盘 600 万 GMV）** 构建的 **Agent Skill 与专家包集合**，供 WorkBuddy / CodeBuddy 等智能体环境直接安装使用，同时作为 [Grok for Builders](https://grok.com/builders) 申请的公开作品集。
 
-> Public agent skill & expert packs for livestream e-commerce operations, scriptwriting, compliance review, short-video coaching, and ad creative teardown — plus a sanitized overview of a personal digital-twin workflow.
+> Production-tested agent skill & expert packs for livestream e-commerce operations, scriptwriting, compliance review, short-video coaching, and ad creative teardown — distilled from 6 years of frontline ops (6M RMB peak daily GMV), plus a sanitized overview of a personal digital-twin workflow.
 
-覆盖平台：**抖音**、**视频号 / 微信小店**、**快手**、**淘宝直播**。
+### 关于作者与设计理念（About & Design Philosophy）
+
+- **一线实战背景**：现就职于上市公司旗下电商服务商（视频号河北家纺产业带服务商），深耕 **家纺、童装母婴、服饰、食品生鲜、图书教育** 等类目，著有《视频号家纺直播方法论》《电商小词典》。
+- **覆盖平台与投放**：**抖音（千川）**、**视频号 / 微信小店（腾讯广告 / ADQ）**、**快手（磁力金牛）**、**淘宝直播**。
+- **人格层与方法层解耦**：用同一套实战语料拆出两条产线——「数字分身」负责语气与判断口径，「专项专家 / 九人团队」剥离人格、沉淀为可直接落地的诊断树、阈值表、话术骨架与合规红线。
+- **工程化与纪律约束**：缺后台读数一律标「待补」不虚构；核心 ROI 测算与话术合规扫描脚本均基于 Python 3.8+ 零外部依赖，并接入全仓 CI 自动校验与隐私防泄露扫描。
+
+**快捷入口**：[📖 完整文档（Wiki）](https://github.com/likanghebei/livestream-agent-skills/wiki) · [🚀 里程碑版本（v1.0.0）](https://github.com/likanghebei/livestream-agent-skills/releases/tag/v1.0.0) · [🧭 安装指南](https://github.com/likanghebei/livestream-agent-skills/wiki/Installation-Guide) · [🤝 维护与真源规范](./CONTRIBUTING.md)
 
 ---
 
