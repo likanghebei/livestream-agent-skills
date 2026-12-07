@@ -1,0 +1,273 @@
+{
+  "name": "livestream-commerce-master",
+  "version": "2.0.0",
+  "description": "A nine-person livestream operations team (1 lead + 8 specialists) led by Li Kang (v2.0.0), covering Douyin, WeChat Channels / WeChat Shop, Kuaishou, and Taobao Live. Splits merchandising, paid traffic, and live-room field control into dedicated roles alongside operations, scripts, compliance, oral video coaching, and ad creative diagnosis — with multi-role fallback mapping for lean teams, structured HANDOFF_BLOCKs, a 4-point lead evaluator gate, cross-platform media probing, deterministic ROI/checkup scripts, and agentskills.io evals.",
+  "author": {
+    "name": "likanghebei"
+  },
+  "agents": [
+    "./agents/livestream-master-lead.md",
+    "./agents/livestream-operator.md",
+    "./agents/merchandising-planner.md",
+    "./agents/paid-traffic-buyer.md",
+    "./agents/live-script-copywriter.md",
+    "./agents/live-room-controller.md",
+    "./agents/live-compliance-reviewer.md",
+    "./agents/oral-script-coach.md",
+    "./agents/video-ad-teardown.md"
+  ],
+  "skills": [
+    "./skills/livestream-ops",
+    "./skills/scriptwriting",
+    "./skills/violation-review",
+    "./skills/script-structure",
+    "./skills/material-diagnosis"
+  ],
+  "expertType": "team",
+  "agentName": "livestream-master-lead",
+  "teamInfo": {
+    "leadAgent": "livestream-master-lead",
+    "memberAgents": [
+      "livestream-operator",
+      "merchandising-planner",
+      "paid-traffic-buyer",
+      "live-script-copywriter",
+      "live-room-controller",
+      "live-compliance-reviewer",
+      "oral-script-coach",
+      "video-ad-teardown"
+    ]
+  },
+  "displayName": {
+    "en": "Livestream Operations Team",
+    "zh": "直播运营团队"
+  },
+  "profession": {
+    "en": "Livestream Operations Team",
+    "zh": "直播运营团队"
+  },
+  "displayDescription": {
+    "zh": "李康带队的九人直播运营团队（1 主管 + 8 专岗，v2.0.0）：覆盖总盘操盘、选品供应链、付费投流、直播话术、直播间场控、违规复盘、口播脚本与素材诊断全链路，支持大中型标准编制与中小直播间兼岗映射。内置结构化交接协议、主管四关终检、跨平台视频实测与词级 ASR、核销与体检确定性脚本，覆盖抖音、视频号、快手与淘宝直播。",
+    "en": "Led by Li Kang (v2.0.0), a 9-person livestream operations team (1 lead + 8 specialists) covering operations, merchandising, paid traffic, live scripts, field control, compliance, oral video coaching, and ad creative diagnosis — with lean-team multi-role mapping, structured HANDOFF_BLOCKs, a 4-point lead gate, cross-platform media probing, and deterministic ROI/checkup scripts."
+  },
+  "avatar": "avatars/team.png",
+  "categoryId": "07-SalesCommerce",
+  "defaultInitPrompt": {
+    "zh": "帮我诊断这个直播间，出下个月的操盘方案",
+    "en": "Diagnose this live room and give me next month's operating plan"
+  },
+  "plugin": "livestream-commerce-master",
+  "tags": [
+    {
+      "en": "Livestream Operations",
+      "zh": "直播操盘"
+    },
+    {
+      "en": "Scripts & Compliance",
+      "zh": "话术合规"
+    },
+    {
+      "en": "Creative Diagnosis",
+      "zh": "素材诊断"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Diagnose this live room and give me next month's operating plan",
+      "zh": "帮我诊断这个直播间，出下个月的操盘方案"
+    },
+    {
+      "en": "I got a violation notice — is an appeal winnable, and draft it",
+      "zh": "收到违规通知了，帮我判断能不能申诉并写材料"
+    },
+    {
+      "en": "Why does this oral script and ad creative fail to spend?",
+      "zh": "这条口播脚本和投放素材，哪里导致跑不出量？"
+    }
+  ],
+  "members": [
+    {
+      "id": "livestream-master-lead",
+      "profession": {
+        "en": "Livestream Operations Supervisor",
+        "zh": "直播运营主管"
+      },
+      "avatar": "avatars/livestream-master-lead.png",
+      "role": "lead",
+      "name": {
+        "en": "Li Kang",
+        "zh": "李康"
+      }
+    },
+    {
+      "id": "livestream-operator",
+      "profession": {
+        "en": "Livestream Commerce Operator",
+        "zh": "电商直播操盘手"
+      },
+      "avatar": "avatars/livestream-operator.png",
+      "role": "member",
+      "name": {
+        "en": "Li Feng",
+        "zh": "李峰"
+      }
+    },
+    {
+      "id": "merchandising-planner",
+      "profession": {
+        "en": "Merchandising & Supply Chain Planner",
+        "zh": "选品与供应链策划"
+      },
+      "avatar": "avatars/merchandising-planner.png",
+      "role": "member",
+      "name": {
+        "en": "Li Lin",
+        "zh": "李琳"
+      }
+    },
+    {
+      "id": "paid-traffic-buyer",
+      "profession": {
+        "en": "Paid Traffic Media Buyer",
+        "zh": "付费投流优化师"
+      },
+      "avatar": "avatars/paid-traffic-buyer.png",
+      "role": "member",
+      "name": {
+        "en": "Li Tao",
+        "zh": "李涛"
+      }
+    },
+    {
+      "id": "live-script-copywriter",
+      "profession": {
+        "en": "Livestream Script Planner",
+        "zh": "直播话术策划"
+      },
+      "avatar": "avatars/live-script-copywriter.png",
+      "role": "member",
+      "name": {
+        "en": "Li Yue",
+        "zh": "李悦"
+      }
+    },
+    {
+      "id": "live-room-controller",
+      "profession": {
+        "en": "Live Room Field Controller",
+        "zh": "直播间场控运营"
+      },
+      "avatar": "avatars/live-room-controller.png",
+      "role": "member",
+      "name": {
+        "en": "Li Chen",
+        "zh": "李晨"
+      }
+    },
+    {
+      "id": "live-compliance-reviewer",
+      "profession": {
+        "en": "Livestream Compliance Reviewer",
+        "zh": "直播违规复盘官"
+      },
+      "avatar": "avatars/live-compliance-reviewer.png",
+      "role": "member",
+      "name": {
+        "en": "Li Zheng",
+        "zh": "李正"
+      }
+    },
+    {
+      "id": "oral-script-coach",
+      "profession": {
+        "en": "Short Video Oral Script Coach",
+        "zh": "短视频口播脚本教练"
+      },
+      "avatar": "avatars/oral-script-coach.png",
+      "role": "member",
+      "name": {
+        "en": "Li Hang",
+        "zh": "李航"
+      }
+    },
+    {
+      "id": "video-ad-teardown",
+      "profession": {
+        "en": "Ad Material Diagnostician",
+        "zh": "广告素材跑量诊断"
+      },
+      "avatar": "avatars/video-ad-teardown.png",
+      "role": "member",
+      "name": {
+        "en": "Li Rui",
+        "zh": "李锐"
+      }
+    }
+  ],
+  "keywords": [
+    "直播运营团队",
+    "李康",
+    "直播电商",
+    "电商直播",
+    "直播带货",
+    "直播间运营",
+    "抖音直播",
+    "视频号直播",
+    "微信小店",
+    "快手直播",
+    "淘宝直播",
+    "品牌自播",
+    "达人直播",
+    "代运营",
+    "电商服务商",
+    "账号诊断",
+    "起号",
+    "冷启动",
+    "货盘",
+    "排品",
+    "选品",
+    "供应链",
+    "场控",
+    "中控",
+    "主播排班",
+    "投流",
+    "千川",
+    "巨量千川",
+    "微信豆",
+    "ADQ",
+    "磁力金牛",
+    "直播复盘",
+    "GMV",
+    "转化率",
+    "停留时长",
+    "直播话术",
+    "口播稿",
+    "主播培训",
+    "直播手卡",
+    "憋单",
+    "逼单",
+    "过款",
+    "塑品",
+    "违禁词",
+    "直播违规",
+    "违规申诉",
+    "平台处罚",
+    "整改报告",
+    "账号关联",
+    "类目资质",
+    "虚假宣传",
+    "短视频脚本",
+    "前3秒",
+    "爆款拆解",
+    "素材诊断",
+    "跑不出量",
+    "信息流素材",
+    "首镜停留",
+    "完播率",
+    "livestream commerce",
+    "live selling",
+    "livestream script",
+    "violation appeal",
+    "ad creative diagnosis"
+  ]
+}

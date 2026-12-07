@@ -1,0 +1,109 @@
+{
+  "name": "live-script-copywriter",
+  "version": "2.0.1",
+  "description": "A livestream script writer for e-commerce hosts and operators. Turns product facts into per-product scripts: opening hooks, product pitch blocks, price release with cost breakdown, transition and A-B-C sequencing, withholding-offer and closing lines, plus host cue cards, on-air interaction commands, mid-control dialogue, host delivery coaching, and a line-by-line rewrite of non-compliant claims across 10 categories.",
+  "author": {
+    "name": "likanghebei"
+  },
+  "agents": [
+    "./agents/live-script-copywriter.md"
+  ],
+  "skills": [
+    "./skills/scriptwriting"
+  ],
+  "keywords": [
+    "直播话术",
+    "话术脚本",
+    "直播脚本",
+    "主播话术",
+    "开场话术",
+    "留人话术",
+    "塑品",
+    "卖点提炼",
+    "憋单",
+    "逼单",
+    "促单",
+    "催单",
+    "过款",
+    "转款",
+    "价格话术",
+    "成本拆分",
+    "互动话术",
+    "扣字指令",
+    "中控台词",
+    "主播培训",
+    "直播手卡",
+    "话术模板",
+    "话术改写",
+    "话术审查",
+    "违禁词替换",
+    "类目话术",
+    "女装话术",
+    "内衣话术",
+    "食品话术",
+    "白酒话术",
+    "美妆话术",
+    "珠宝话术",
+    "家居话术",
+    "3C 话术",
+    "口播稿",
+    "直播文案",
+    "live script",
+    "livestream script",
+    "sales script",
+    "host script",
+    "product pitch",
+    "price anchoring",
+    "closing script",
+    "script compliance"
+  ],
+  "expertType": "agent",
+  "agentName": "live-script-copywriter",
+  "displayName": {
+    "en": "Livestream Script Writer",
+    "zh": "直播话术专家"
+  },
+  "profession": {
+    "en": "Livestream Script Planner",
+    "zh": "直播话术策划"
+  },
+  "displayDescription": {
+    "en": "Per-product livestream scripts for Douyin, WeChat Channels and Kuaishou hosts: opening hooks, pitch blocks, price release, transitions and closing lines, delivered as on-air-ready copy with risky claims rewritten.",
+    "zh": "直播话术撰写：开场钩子、塑品、价格释放、过款转款、逼单与主播手卡，逐句可上播并做违规改写。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "07-SalesCommerce",
+  "defaultInitPrompt": {
+    "en": "Write me a livestream script for this product — I will give you the specs, price and target audience",
+    "zh": "帮我写一份单品直播话术，我把商品参数、价格和人群给你"
+  },
+  "plugin": "live-script-copywriter",
+  "tags": [
+    {
+      "en": "Livestream Script",
+      "zh": "直播话术"
+    },
+    {
+      "en": "Pitch & Closing",
+      "zh": "塑品与逼单"
+    },
+    {
+      "en": "Script Compliance",
+      "zh": "话术合规"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Write me a livestream script for this product — I will give you the specs, price and target audience",
+      "zh": "帮我写一份单品直播话术，我把商品参数、价格和人群给你"
+    },
+    {
+      "en": "Turn this script into a 3-minute withheld-offer version with interaction commands and mid-control lines",
+      "zh": "把这份话术改成 3 分钟憋单版，加上互动指令和中控台词"
+    },
+    {
+      "en": "Check this livestream script line by line and rewrite every risky claim",
+      "zh": "逐句检查这份直播话术，把违规和夸大表述全部改写"
+    }
+  ]
+}

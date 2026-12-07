@@ -1,0 +1,102 @@
+{
+  "name": "video-ad-teardown",
+  "version": "3.0.0",
+  "description": "Diagnoses why a vertical short-video ad is not spending: cross-platform extraction (ffprobe baseline, audio loudness & initial silence, jitter-filtered cut points & first-shot dwell, 5s high-density hook strip, timestamped paginated contact sheets, Douyin UI safe-zone overlay), batch timestamped ASR with speech metrics, Gate 0 12-category compliance check, and a per-second fix list delivered as a self-contained HTML report with a mandatory data-boundary statement.",
+  "author": {
+    "name": "likanghebei"
+  },
+  "agents": [
+    "./agents/video-ad-teardown.md"
+  ],
+  "skills": [
+    "./skills/material-diagnosis"
+  ],
+  "keywords": [
+    "广告素材",
+    "素材诊断",
+    "跑不出量",
+    "跑量诊断",
+    "不起量",
+    "没量",
+    "信息流素材",
+    "千川素材",
+    "巨量千川",
+    "短视频广告",
+    "竖版视频",
+    "卖货素材",
+    "前3秒",
+    "首镜停留",
+    "切镜点",
+    "钩子",
+    "安全区遮挡",
+    "口播转写",
+    "带时间戳文案",
+    "ASR",
+    "抽帧",
+    "联系表",
+    "完播率",
+    "点击率",
+    "转化",
+    "素材迭代",
+    "剪辑改法",
+    "视频诊断",
+    "素材复盘",
+    "投手",
+    "ad creative",
+    "creative diagnosis",
+    "video ad teardown",
+    "first 3 seconds",
+    "transcript with timestamps",
+    "frame contact sheet",
+    "safe zone"
+  ],
+  "expertType": "agent",
+  "agentName": "video-ad-teardown",
+  "displayName": {
+    "en": "Ad Material Diagnostician",
+    "zh": "广告素材诊断师"
+  },
+  "profession": {
+    "en": "Ad Material Diagnostician",
+    "zh": "广告素材诊断师"
+  },
+  "displayDescription": {
+    "en": "Turns a vertical ad that is not spending into measured baselines, a 5s hook strip, timestamped contact sheets, cut points, audio silence and a timestamped transcript, then points to the exact second to fix in an HTML report.",
+    "zh": "把一条跑不出量的竖版素材拆成实测基线、前5秒高密抽帧、带时间戳联系表、音频静音与口播时间轴，指到第几秒该改什么，输出自包含 HTML 诊断报告。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "05-MarketingGrowth",
+  "defaultInitPrompt": {
+    "zh": "诊断这条素材为什么跑不出量，文件我发你",
+    "en": "Diagnose why this ad creative is not spending — I'll send you the file"
+  },
+  "plugin": "video-ad-teardown",
+  "tags": [
+    {
+      "en": "Creative Diagnosis",
+      "zh": "素材诊断"
+    },
+    {
+      "en": "First 3 Seconds",
+      "zh": "前3秒钩子"
+    },
+    {
+      "en": "Per-second Fix",
+      "zh": "逐秒改法"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Diagnose why this ad creative is not spending — I'll send you the file",
+      "zh": "诊断这条素材为什么跑不出量，文件我发你"
+    },
+    {
+      "en": "Turn this ad's voiceover into a transcript with timestamps",
+      "zh": "把这条广告的口播转成带时间戳的文案"
+    },
+    {
+      "en": "Does the first 3 seconds have a hook? How long is the first shot?",
+      "zh": "前3秒有没有钩子？首镜停留几秒"
+    }
+  ]
+}

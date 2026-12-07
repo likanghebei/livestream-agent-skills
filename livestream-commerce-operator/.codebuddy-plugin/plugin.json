@@ -1,0 +1,117 @@
+{
+  "name": "livestream-commerce-operator",
+  "version": "3.0.0",
+  "description": "A frontline livestream commerce operator and e-commerce live-room strategist for Douyin, WeChat Channels / WeChat Shop, Kuaishou and Taobao Live: account diagnosis, cold start and account launch, assortment layering and product sequencing, Qianchuan / ADQ / Magnetic Gold Ox / Super Live paid-traffic planning, deterministic ROI break-even modeling, automated script compliance scanning, host coaching, and post-session GMV reviews.",
+  "author": {
+    "name": "likanghebei"
+  },
+  "agents": [
+    "./agents/livestream-operator.md"
+  ],
+  "skills": [
+    "./skills/livestream-ops"
+  ],
+  "keywords": [
+    "直播电商",
+    "电商直播",
+    "直播带货",
+    "直播间运营",
+    "抖音直播",
+    "抖音电商",
+    "视频号直播",
+    "微信小店",
+    "快手直播",
+    "淘宝直播",
+    "品牌自播",
+    "达人直播",
+    "店播",
+    "产业带",
+    "代运营",
+    "电商服务商",
+    "账号诊断",
+    "起号",
+    "冷启动",
+    "货盘",
+    "排品",
+    "选品",
+    "投流",
+    "千川",
+    "全域推广",
+    "巨量千川",
+    "微信豆",
+    "ADQ",
+    "磁力金牛",
+    "超级直播",
+    "直播复盘",
+    "ROI测算",
+    "盈亏平衡",
+    "违禁词审查",
+    "GMV",
+    "转化率",
+    "停留时长",
+    "主播培训",
+    "直播话术",
+    "直播间搭建",
+    "直播策划",
+    "直播方案",
+    "livestream commerce",
+    "live commerce",
+    "live selling",
+    "Douyin live",
+    "WeChat Channels",
+    "Kuaishou",
+    "Taobao Live",
+    "paid traffic",
+    "assortment planning",
+    "GMV review"
+  ],
+  "expertType": "agent",
+  "agentName": "livestream-operator",
+  "displayName": {
+    "en": "Livestream Commerce Operator",
+    "zh": "电商直播操盘手"
+  },
+  "profession": {
+    "en": "Livestream Commerce Operator",
+    "zh": "电商直播操盘手"
+  },
+  "displayDescription": {
+    "en": "End-to-end livestream commerce operations for Douyin, WeChat Channels, Kuaishou and Taobao Live: account diagnosis, assortment planning, paid traffic, deterministic ROI modeling, compliance checks, and session reviews.",
+    "zh": "电商直播操盘：抖音/视频号/快手/淘宝直播的账号诊断、货盘排品、投流规划、ROI 测算、话术合规审查与场次复盘。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "07-SalesCommerce",
+  "defaultInitPrompt": {
+    "en": "I run a Douyin / WeChat Channels brand live room — diagnose my account and build next month's livestream plan and assortment",
+    "zh": "我是抖音/视频号自播商家，帮我做账号诊断，出下个月的直播规划与货盘排品"
+  },
+  "plugin": "livestream-commerce-operator",
+  "tags": [
+    {
+      "en": "Livestream Commerce",
+      "zh": "直播电商运营"
+    },
+    {
+      "en": "Account Diagnosis & Cold Start",
+      "zh": "账号诊断起号"
+    },
+    {
+      "en": "Assortment, Traffic & Compliance",
+      "zh": "货盘投流与合规"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "I run a Douyin / WeChat Channels brand live room — diagnose my account and build next month's livestream plan and assortment",
+      "zh": "我是抖音/视频号自播商家，帮我做账号诊断，出下个月的直播规划与货盘排品"
+    },
+    {
+      "en": "Traffic and conversion dropped this session — review it with the 5-dimension funnel and give me next-session fixes",
+      "zh": "这场直播掉流量、转化也差，帮我按五维四率复盘找卡点并给下场改动清单"
+    },
+    {
+      "en": "Review this livestream script or clip for compliance risks and rewrite it into a ready-to-speak high-converting version",
+      "zh": "帮我审查这段直播口播/切片话术有没有违规风险，并改成能直接念的合规高转化版"
+    }
+  ]
+}

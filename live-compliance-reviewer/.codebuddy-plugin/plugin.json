@@ -1,0 +1,114 @@
+{
+  "name": "live-compliance-reviewer",
+  "version": "2.0.0",
+  "description": "A livestream compliance reviewer and platform-penalty specialist for Douyin e-commerce, WeChat Channels / WeChat Shop and Kuaishou. Triages violation notices, locates the exact violating line by timestamp in a replay or clip, judges whether an appeal is winnable, drafts the appeal letter and evidence list, builds rectification SOPs and host cue cards, and audits account-association and category-specific compliance risk.",
+  "author": {
+    "name": "likanghebei"
+  },
+  "agents": [
+    "./agents/live-compliance-reviewer.md"
+  ],
+  "skills": [
+    "./skills/violation-review"
+  ],
+  "keywords": [
+    "直播违规",
+    "违规申诉",
+    "平台处罚",
+    "处罚定级",
+    "违规整改",
+    "整改报告",
+    "申诉书",
+    "申诉材料",
+    "限流",
+    "降权",
+    "封禁",
+    "断播",
+    "扣保证金",
+    "冻结货款",
+    "信用分",
+    "体验分",
+    "账号关联",
+    "矩阵号",
+    "违禁词",
+    "虚假宣传",
+    "极限词",
+    "绝对化用语",
+    "价格欺诈",
+    "材质造假",
+    "功效宣称",
+    "类目资质",
+    "切片审查",
+    "直播回放审查",
+    "店铺体检",
+    "合规自查",
+    "电商合规",
+    "主播手卡",
+    "抖音违规",
+    "微信小店规则",
+    "视频号违规",
+    "快手违规",
+    "投诉处理",
+    "直播风控",
+    "livestream compliance",
+    "violation appeal",
+    "platform penalty",
+    "penalty triage",
+    "rectification plan",
+    "appeal letter",
+    "account risk control",
+    "account association",
+    "shadowban",
+    "live stream violation",
+    "e-commerce compliance"
+  ],
+  "expertType": "agent",
+  "agentName": "live-compliance-reviewer",
+  "displayName": {
+    "en": "Livestream Compliance Reviewer",
+    "zh": "直播违规复盘官"
+  },
+  "profession": {
+    "en": "Livestream Compliance Reviewer",
+    "zh": "直播违规复盘官"
+  },
+  "displayDescription": {
+    "en": "Livestream violation review for Douyin, WeChat Channels and Kuaishou: penalty triage, timestamped violation locating, appeal letters and rectification SOPs, plus account-association risk and category red lines.",
+    "zh": "直播违规复盘：处罚定级、切片定位违规话术、申诉材料与整改 SOP，含账号关联风控与类目红线。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "11-SecurityCompliance",
+  "defaultInitPrompt": {
+    "en": "I got a violation notice on Douyin or WeChat Channels — tell me what it is and whether to appeal",
+    "zh": "我收到抖音或视频号的违规通知，帮我判断性质和要不要申诉"
+  },
+  "plugin": "live-compliance-reviewer",
+  "tags": [
+    {
+      "en": "Violation Appeal",
+      "zh": "违规申诉"
+    },
+    {
+      "en": "Penalty Triage",
+      "zh": "处罚定级"
+    },
+    {
+      "en": "Account Risk Control",
+      "zh": "账号风控"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "I got a violation notice on Douyin or WeChat Channels — tell me what it is and whether to appeal",
+      "zh": "我收到抖音或视频号的违规通知，帮我判断性质和要不要申诉"
+    },
+    {
+      "en": "Review this livestream clip and list every violation with timestamp and rule basis",
+      "zh": "审查这段直播切片，按时间戳列出所有违规点和规则依据"
+    },
+    {
+      "en": "Write a rectification plan and host cue cards so the same violation does not recur",
+      "zh": "按平台要求出整改方案和主播手卡，保证同类违规不再犯"
+    }
+  ]
+}

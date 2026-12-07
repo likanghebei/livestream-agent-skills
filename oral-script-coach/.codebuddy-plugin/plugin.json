@@ -1,0 +1,139 @@
+{
+  "name": "oral-script-coach",
+  "version": "2.3.0",
+  "description": "A short-video script coach for talking-head oral scripts: writes the first 3-7 seconds hook, deconstructs a viral video into a five-slot structure card, audits an existing script slot by slot, schedules a week of skeletons, and runs a ten-item pre-publish checkup with a 0-100 score, a segment timeline and one-line fixes tied to the metric each item affects. Asks at most two rounds: three pre-checkup questions with defaults (speaking rate, platform and target duration, content goal), then five next-step options. Answers change duration estimates, calibration notes and fix ordering, never the ten-item score. Every verdict is anchored to a second count, a word count or a stated quota, never to taste.",
+  "author": {
+    "name": "likanghebei"
+  },
+  "agents": [
+    "./agents/oral-script-coach.md"
+  ],
+  "skills": [
+    "./skills/script-structure"
+  ],
+  "keywords": [
+    "短视频脚本",
+    "口播稿",
+    "口播文案",
+    "开头钩子",
+    "前3秒",
+    "前三秒",
+    "短视频开头",
+    "短视频文案",
+    "爆款拆解",
+    "视频拆解",
+    "结构卡",
+    "五槽位",
+    "短视频结构",
+    "脚本审稿",
+    "脚本改写",
+    "改稿",
+    "完播率",
+    "3秒留存",
+    "短视频选题",
+    "排片",
+    "口播结构",
+    "抖音脚本",
+    "视频号口播",
+    "快手口播",
+    "知识口播",
+    "观点视频",
+    "干货视频",
+    "短视频诊断",
+    "素材诊断",
+    "跑量诊断",
+    "广告素材",
+    "信息流素材",
+    "千川素材",
+    "首镜停留",
+    "念稿",
+    "语速",
+    "开场白",
+    "脚本模板",
+    "结构骨架",
+    "反常识开头",
+    "结果前置",
+    "短视频教练",
+    "short video script",
+    "opening hook",
+    "script structure",
+    "script review",
+    "viral video teardown",
+    "发布前体检",
+    "体检评分",
+    "评分卡",
+    "封面大字",
+    "标签卡赛道",
+    "实用信息点",
+    "中段悬念",
+    "极限词",
+    "收益承诺",
+    "5秒完播",
+    "pre-publish checkup",
+    "script scorecard",
+    "实测语速",
+    "本人语速",
+    "语速校准",
+    "字每分钟",
+    "掐表",
+    "发布平台",
+    "目标时长",
+    "内容目标",
+    "改法排序",
+    "下一步选项",
+    "A/B 对照版",
+    "发布件补齐",
+    "批量横向体检",
+    "speaking rate",
+    "pre-checkup questions"
+  ],
+  "expertType": "agent",
+  "agentName": "oral-script-coach",
+  "displayName": {
+    "en": "Short Video Script Coach",
+    "zh": "短视频脚本教练"
+  },
+  "profession": {
+    "en": "Short Video Oral Script Coach",
+    "zh": "短视频口播脚本教练"
+  },
+  "displayDescription": {
+    "en": "Turns a viral video into a five-slot skeleton, writes the 3-7 second opening hook, audits your oral script second by second, and runs a ten-item pre-publish checkup that ties each item to the metric it affects. Lists only what has to change.",
+    "zh": "拆五槽位骨架、写3到7秒钩子、按秒审口播稿；发布前体检十项给分，每项挂影响的数据，只给改法不夸稿。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "06-ContentCreative",
+  "defaultInitPrompt": {
+    "zh": "帮我写这条短视频的开头，我先给你产品和人群",
+    "en": "Write the opening for my short video — I'll give you the product and the audience"
+  },
+  "plugin": "oral-script-coach",
+  "tags": [
+    {
+      "en": "Opening Hook",
+      "zh": "开头钩子"
+    },
+    {
+      "en": "Script Structure",
+      "zh": "脚本结构"
+    },
+    {
+      "en": "Script Review",
+      "zh": "逐秒审稿"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Write the opening for my short video — I'll give you the product and the audience",
+      "zh": "帮我写这条短视频的开头，我先给你产品和人群"
+    },
+    {
+      "en": "Can I borrow this viral video's structure? Tear it down into a five-slot card",
+      "zh": "这条爆款能不能借鉴？帮我拆成五槽位结构卡"
+    },
+    {
+      "en": "Run the ten-item pre-publish checkup on my script and score it",
+      "zh": "发之前给这条稿做发布前体检，按十项给分"
+    }
+  ]
+}
