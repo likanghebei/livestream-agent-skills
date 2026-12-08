@@ -3,7 +3,7 @@ name: script-structure
 description: 短视频口播稿与信息流短片结构库：45–60s 单人口播五槽位与四门禁、V4.3 禁用写法、n=56 基线、发布前体检十项判据与 Ask 体系，以及 15–25s 信息流短片三条固定骨架（S1/S2/S3）与本地推规范。当用户写开头钩子、拆解爆款、审口播稿、排片、发布前体检或写 15–25s 投流短片脚本时使用；不要用于已拍成片逐帧诊断或直播间卖货手卡。
 compatibility: 全部规范为本地 Markdown；可选运行 scripts/checkup_metrics.py（零外部依赖 Python 3.8+）。
 metadata:
-  author: likanghebei
+  author: li132
   version: "2.1.0"
 ---
 

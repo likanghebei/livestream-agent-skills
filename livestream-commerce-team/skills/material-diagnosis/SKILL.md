@@ -3,7 +3,7 @@ name: material-diagnosis
 description: 竖版短视频广告素材的跑量失败诊断方法论库：跨平台音视频基线探测（含竖屏旋转矩阵/ebur128响度/静默检测）、抽帧联系表、去抖切镜点与首镜停留、词级时间戳 ASR、前 3 秒六类钩子与 12 类官方审核风险。当用户给出素材文件或链接问能不能投/为什么没量/哪一秒出问题时使用；不要用于从零编写口播稿或处理直播处罚申诉。
 compatibility: 依赖本地 ffmpeg / ffprobe；ASR 脚本需 faster-whisper + numpy（Python 3.8+）。
 metadata:
-  author: likanghebei
+  author: li132
   version: "2.3.0"
 ---
 

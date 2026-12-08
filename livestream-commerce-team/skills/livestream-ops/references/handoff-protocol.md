@@ -1,76 +1,99 @@
-# 多专家交接协议与主管终检门禁（防上下文衰减、重复识图与口径返工）
+# 多专家交接协议与轻 JSON 自动汇编规范（唯一真源）
 
-> 依据多智能体失效研究（MAST Taxonomy）、工程控制论 LQG 感知-决策分离定理与上下文工程原则：长文原文跨阶段透传会触发「中间迷失」与输入 token 二次方膨胀，而多专岗各自看图算数必然导致口径打架。**统一采用「Phase 0 事实锁死 + 精简结构化交接块 + 终局一次脚本渲染 HTML」**。
+> 核心原则：**Phase 0 锁交付格式/路径（用户显式优先，指定 `.md` 则禁出 `.html`）→ Wave 1 定数岗（操盘+选品+投流）并行产出 → 主管收敛冻结唯一 `CANONICAL_NUMBERS` → Wave 2（话术+场控）只读引用写 `_drafts/` → Wave 3 合规单轮补丁（0 轮打回）→ 主管加 `--auto-sanitize --delivery-lock` 一次原子落盘拿到 `[DELIVERED]` 后立即锁定交付并发收口登记**。
 
-## 零、Phase 0：主管前置事实与口径锁死（拆单前必做，历史事实 × 下场参数双栏分离）
+## 一、Phase 0：`FACTS_LOCK` 与 Wave 1 → Wave 2 唯一口径收敛
 
-在向专岗派单前，由主管（`livestream-master-lead`）先一次性建立唯一事实真源（`FACTS_LOCK`，复杂数据可落盘 `_facts.json`）：
-
-1. **按需精读截图**：先整图通读，**仅对模糊字段、日期标题栏或关键小字做定点裁剪复核**，严禁无差别全图切 30+ 块逐一识图。
-2. **统一口径与脚本算账**：一次性写死日期范围、分母定义（如付费占比 = `付费观看 ÷ 总观看`）、小数保留位数与衍生比率（能用 Python 算的不用模型心算）。
-3. **相邻阶段强制口径继承（严禁主管手写改数）**：后续所有 Wave/Phase（如 Phase 1A → Phase 1B、Wave 1 → Wave 2 → Wave 3）派单书必须**原样复制/引用上一阶段已锁定的 `FACTS_LOCK` 与上游 `HANDOFF_BLOCK.locked_facts`**，严禁主管凭记忆手写或重算另一套矛盾数字；下游专岗若发现派单书数字与上游已锁定口径冲突，直接以已锁定口径为准执行并在 `HANDOFF_BLOCK` 备注 1 行提示主管，严禁整篇返工重算或另造第三套口径。
-4. **历史复盘事实 vs 用户指定下场参数分离**：历史数据（如 CSV 的 19:00 起点）仅用于复盘归因；**下场排期、分时预算、中控时间轴必须严格以 `next_session_params`（用户明确指定的下场开播时间、时长、人头编制）为主轴**，严禁用历史数据起点覆盖用户参数；差异仅在表格备注或附录说明，严禁把口径冲突声明放首屏第一段抢占「结论先行」。
-5. **显式清单（`D1..Dn`）与硬性约束（`C1..Cn`）全员透传**：主管必须在 `FACTS_LOCK` 中把用户点名交付项与硬性约束（含删减板块指令如「不写数据边界段」、量级估算要求、改动条数上限）编号列出并下发给**全部专岗**，确保各专岗分册（`_drafts/<agent-id>.md`）与主文档同步遵从。
+主管（`livestream-master-lead`）在派单前一次性完成读图与算账（优先 `scripts/roi_calc.py`），建立唯一事实真源并随派单透传全员：
 
 ```yaml
 FACTS_LOCK:
-  historical_facts:    # 历史复盘事实（全团只读继承，严禁下游改分母重算）
-    date_scope: "<精确日期/场次，如 2026-12-03 / 12-04 / 12-06>"
-    denominator_rules:
-      - "占比统一保留 1 位小数，付费占比分母 = 总观看人数"
-    verified_metrics:
-      - "<指标名: 数值>"
-  next_session_params: # 用户明确指定的下场执行参数（高于历史口径，下场方案以此为主轴）
+  delivery_spec:           # 优先级绝对高于默认 HTML！
+    format: "<用户显式指定如 md，未指定才填 html>"
+    forbid_html: "<若 format=md 则为 true，全程严禁生成任何 .html 文件>"
+    output_root: "<用户显式指定目录如 ./output/，未指定则当前目录>"
+    final_path: "<最终唯一交付文件路径，如 ./output/复盘与下场方案.md>"
+  historical_facts:        # 历史复盘事实（全团只读，下游禁改分母）
+    date_scope: "<精确日期/场次>"
+    denominator_rules: ["占比保留 1 位小数，付费占比 = 付费观看 ÷ 总观看"]
+    verified_metrics: ["<指标名: 数值>"]
+  next_session_params:     # 用户显式下场参数（高于历史口径，下场方案以此为主轴）
     start_time_and_duration: "<如 20:00 开播，时长 2 小时>"
     team_headcount: "<如 3 人兼岗：主播 / 中控兼助播 / 店主兼投手>"
-    explicit_deliverables: # 用户点名必交清单（编号绑定责任专岗，主管汇编逐项核销）
-      - "D1: <交付项 1> -> <责任 agent-id>"
-    user_constraints:      # 用户显式硬约束与删减指令（编号全员透传，主管汇编逐条核销）
-      - "C1: <如 下场改动 ≤5 条>"
-      - "C2: <如 3 人兼岗排班>"
-      - "C3: <如 20:00-22:00 两小时主轴>"
-      - "C4: <如 删除数据边界段，分册与主文档均不保留>"
-  data_gaps:           # 未提供字段，严禁下游编造
-    - "<缺失项>"
+    explicit_deliverables: ["D1: <交付项> -> <责任 agent-id>"]
+    user_constraints:      ["C1: 完整回应写单文件 Markdown 落在 ./output/", "C2: 不让用户翻后台/直接先给大概消耗区间"]
+  CANONICAL_NUMBERS:       # Wave 1（操盘+选品+投流）结束后、派发 Wave 2 前由主管一次性收敛填满并冻结
+    gmv_and_traffic: "<目标 GMV / 场观 / 客单 / 分段时间骨架，由 livestream-operator 定稿>"
+    sku_and_inventory: "<各 SKU 价格 / 赠品与券口径 / 真实库存批次数，由 merchandising-planner 定稿>"
+    budget_and_roi: "<预算总额 / 保本 ROI / 消耗估算三档，由 paid-traffic-buyer 定稿>"
+    rejected_or_forbidden: ["<主管明确否决的口径，如：无不存在的套系价 / 不赠实物 / 不发券>"]
+  optional_calibration_gaps: ["<仅必要取数项，全团去重合计 ≤3 项放文末；严禁把自造前置压在直接答案前>"]
 ```
 
-## 一、成员回传规范：草稿落盘 + 精简 `HANDOFF_BLOCK`（禁写 HTML，零丢项）
+- **定数岗前置 Wave 1 + 同批数字唯一收敛**：操盘（`livestream-operator`）、选品（`merchandising-planner`）、投流（`paid-traffic-buyer`，按需）全部在 **Wave 1** 并行定数；Wave 1 完成后、派发 Wave 2 前，主管将同批核心数字与明确否决项（如不赠实物、无券、无某套系价）一次性裁决收敛为唯一 `CANONICAL_NUMBERS` 透传下游，绝不把互斥版本下发 Wave 2/3。
+- **领域定稿权唯一 + 下游只读引用**：Wave 2（`live-script-copywriter`、`live-room-controller`）与 Wave 3（`live-compliance-reviewer`）对 `CANONICAL_NUMBERS` **只读引用，严禁分头另造或修改任何数字、价格、赠品、库存批次数或预算**；合规若发现某表述涉违规，仅在 `compliance_patches` 给安全替换句，不得另造第二套业务数字。
+- **直接答案前置、区分必要取数项与自造前置条件**：凡基于现有信息或行业基准能直接回答的问题（如大概消耗区间），必须在首屏/第一段先给「假设前提 + 保守/中性/放量三档区间（标注非承诺）」；严格区分**必要取数项**（真正改变核心测算的字段，单岗 ≤2 项、全团合并 ≤3 项，**只放文末**）与**自造前置条件**（券面额凭证、锁价证据、后台明细导出、主体资质原件等，**严禁列为前置条件阻塞直接答案**；用户要求不翻后台时严禁让用户翻后台）。
 
-跨域协同（Workflow A / B / C / D）时，**专岗严禁输出最终 HTML 文件或冗长背景散文**，同时**严禁主管在派单时要求成员「不要写文件」**：
+## 二、专岗回传规范：写 `_drafts/` + 精简 `HANDOFF_BLOCK` + 口径冻结
 
-- **长篇实质交付物强制写入 `_drafts/<agent-id>.md`**：凡用户明确要求完整核心款话术、分时预算表、开播点检表、中控时间轴、每 15 分钟盯盘阈值与掉量救场勾选触发卡、兼岗排班、合规替换对照表或逐秒诊断证据时，**必须按用户要求的完整度写入 `_drafts/<agent-id>.md`**，严禁为凑字数删减关键条款，也严禁只塞在聊天回复里导致长上下文截断。
-- **消息回传只发路径 + `HANDOFF_BLOCK`**：产出完成后通过 `SendMessage` 向主管（`team-lead` 或派单发送方）回传「草稿文件路径（若为短结论可直接附核心表格）+ 末尾精简 `HANDOFF_BLOCK`（≤300 字）」，供主管跨波次透传与最终读回汇编：
+1. **实质交付写进 `_drafts/<agent-id>.md`**：完整话术、预算表、货盘表、开播点检表、中控时间轴、带 `- [ ]` 勾选框的盯盘救场触发卡、兼岗排班等一律完整写入 `_drafts/<agent-id>.md`（使用标准 Markdown 标题、表格、`- [ ]` 勾选列表与代码块，供渲染脚本直接拼装），团队模式下严禁专岗各自输出 HTML。
+2. **消息回传只发路径 + `HANDOFF_BLOCK`（≤300 字）**：通过 `SendMessage` 回传主管：
 
 ```yaml
 HANDOFF_BLOCK:
   owner: <agent-id>
   platform: <抖音 | 视频号 | 快手 | 淘宝 | 多平台>
-  category: <类目名称>
-  must_assemble_artifacts: # 必须由主管原样汇编进最终交付文件的草稿路径与模块（严禁仅摘摘要或丢弃；无则写 []）
-    - "<例：_drafts/live-room-controller.md — 完整现场执行包（开播点检表+中控时间轴+每15分钟盯盘阈值与掉量救场成对勾选触发卡，含掉量救场只动预设动作、库存按真实可售分批播报）>"
-  locked_facts:        # 下游严禁擅自更改的事实/数字/SKU/时间点
-    - "<例：B款客单179元，讲解占比45%，毛利38%>"
-  key_findings:        # ≤5 条带证据的核心结论
-    - "<结论 + 证据数字/时间戳>"
-  compliance_blockers: # 必须整改的高危阻断项（无则写 []）
-    - "<原句/位置 -> 必须替换口径>"
-  data_gaps:           # 缺失数据（明确标注基准替代还是需向用户补要）
+  must_assemble_artifacts:
+    - "<_drafts/xxx.md — 模块名（如完整现场执行包含 - [ ] 勾选触发卡）>"
+  locked_facts:        # 首轮提交即冻结，后续禁单方面变更
+    - "<关键数字/SKU/时间点>"
+  key_findings:        # ≤5 条带证据结论
+    - "<结论 + 证据>"
+  compliance_patches:  # 仅合规专岗填写：可直接原地替换的补丁表（0 轮打回）
+    - {from: "<原违规句>", to: "<安全替换句>"}
+  data_gaps:
     - "<缺失项>"
 ```
 
-## 二、主管（`livestream-master-lead`）五关终检门禁与强制 4 步落盘
+3. **口径冻结收敛**：专岗首轮提交 `HANDOFF_BLOCK` 后核心口径即冻结，严禁后续反复改数引发连锁返工。
 
-在最终汇总交付前，主管必须按 **4 步闭环** 执行（① **逐一读回全部 `_drafts/*.md` 原文**与成员消息回传，对照 `D1..Dn` 交付清单及所有成员 `HANDOFF_BLOCK.must_assemble_artifacts` 清点全部模块——**只要成员回传了现场执行包（开播前点检表 / 场中中控时间轴 / 每 15 分钟盯盘阈值与掉量救场带勾选框触发卡 / 下播收尾清单），无论用户是否逐条点名、无论文末 Todo 是否限定 ≤5 条，均属于必汇编交付模块，必须独立章节完整汇编进最终交付文件，严禁仅留在 `_drafts/` 或聊天摘要里**；若发现缺项——剩余轮次 >12 轮时当场 1 轮并行补派对应专岗，已触发熔断或进入落盘保底时由主管基于已锁定 `FACTS_LOCK` 与技能基准直接补齐，严禁缺项裸交 → ② 过下方五关终检（含现场执行包三项合规触发卡与 `C1..Cn` 逐条核销）→ ③ 组装 JSON 优先调用 `scripts/render_html_report.py`（含现场执行包时必加 `--require-field-pack` 参数；用户限定文末改动条数上限时必加 `--max-todos <N>` 参数）落盘最终默认单文件 HTML；**若脚本报错/无 Python 失败 1 次，立即切换直接用文件工具写入 HTML，严禁反复调试环境**，并验证最终文件非空存在且不暴露 `_drafts/` 路径 → ④ 对话中仅给摘要与交付路径）：
+## 三、合规「0 轮打回」补丁模式（防返工失控与连续追加）
 
-1. **数字与货盘一致性**：上游锁定的价格、SKU 数量、分母口径与下游（投流保本线、话术、中控台本）逐字一致；下场排期与台本严格以用户指定的 `next_session_params` 为主轴，不被历史数据起点覆盖。
-2. **合规阻断清零与现场执行包强制汇编（返工硬上限 = 1 轮）**：若 `live-compliance-reviewer` 标出 `compliance_blockers`（高危违规词/缺失资质/虚假库存），主管触发 **最多 1 轮定向返工** 修改完毕再汇编；**只要本场次调用了 `live-room-controller` 或任意成员回传了现场执行包，必须把依附在现场执行包上的三项合规要求（掉量救场只动预设动作、库存按真实可售分批播报、每 15 分钟盯盘阈值与救场动作成对）连同完整点检表与带勾选框触发卡原样汇编进最终交付文件（HTML 用 `checklist` block 并过 `--require-field-pack` 校验，Markdown 保留 `- [ ]` 勾选框），严禁漏编或仅停留在草稿/对话回传中**。
-3. **三方与数据边界核对（尊重用户显式删减指令）**：缺后台数据、缺视频音轨或材料张冠李戴时，默认在报告中声明数据边界且未编数；**若用户明确要求删除/不写数据边界段，则遵从指令移除（传 `"boundaries": []`），严禁强行保留**；口径冲突备注严禁抢占首屏「结论先行」。
-4. **纯岗位动作三要素与脚本化 HTML 自检**：所有 todo 均包含「直播间真实岗位（严禁子 Agent 姓名或 Agent ID）+ 时限 + 可量化验收指标」；优先调用 `skills/livestream-ops/scripts/render_html_report.py` 渲染单文件自包含 HTML（章节内点检表与触发卡用 `checklist` block，文末核心改动用 `todos`），自动通过 `html-report-spec.md` 全部视觉与零子 Agent 外泄校验。
-5. **用户显式交付清单（`D1..Dn`）与硬性约束（`C1..Cn`）逐条核销**：逐条对照 `next_session_params.explicit_deliverables` 与 `user_constraints` 核对最终落点（每项交付物在正文的对应章节、`todos` 数量是否严格 ≤ 指定上限、排班是否精确匹配指定人数、时间轴是否以用户指定开播时间为主轴、被要求删除的板块是否从分册与主文档彻底清除、被追问的消耗量级区间是否已给出），**任一项未兑现即阻断落盘，补齐修正后方准交付**。
+- **常规全案（Workflow A / C / D）**：`live-compliance-reviewer` 一次性全量审查全部草稿，直接产出**可直接原地替换的 `compliance_patches`（`from` → `to`）**，高风险无法自动替换的归入「上播前待确认/风险提示」。主管将 `compliance_patches` 写入 `report.json` 的 `replacements` 字段，由渲染脚本原地替换落盘，**不再打回给 Wave 2 专岗返工**。
+- **严禁连续追加阻断**：即使极特殊情况触发了定向复核（全流程跨成员返工绝对上限 ≤1 轮），复核只验证既有清单，严禁追加新阻断项拖延落盘。
 
-## 三、防死循环、防轮询空转与落盘保底红线
+## 四、主管轻 JSON 一键拼装与交付锁定（防手写分片、旧版残留与截断）
 
-- **严禁提前建空单，建单即派**：只为当前波次创建任务单并在**同一轮**立即并行 `spawn` 全部对应专岗；**严禁提前给下一波（如 Wave 2）建任务单却不派单**。全流程最多 3 个波次（Wave 1 → Wave 2 → Wave 3）。
-- **防空轮询与波次推进触发**：以成员 `SendMessage` 回传（及 `_drafts/<agent-id>.md`）为准，**严禁反复调用 `TaskList` / `TaskGet` 空轮询状态**；收到当波次成员回传（或单岗超时熔断）后，立即触发下一波建单并派发。
-- **全流程返工硬上限 = 1 轮**：无论是合规整改还是专岗间口径分歧，跨成员返工均**最多 1 轮**；超过 1 轮仍有分歧的，由主管依据判断基线直接裁决拍板，禁止成员间来回改五六轮。
-- **轮次与落盘保底**：主管至少预留最后 10–15 轮强制进入终检与 HTML 落盘；专岗达到 `maxTurns` 或超时卡住时立刻熔断收口并基于 `FACTS_LOCK` 补位，确保最终交付文件 100% 写入磁盘。
+主管汇总时**无需把上万字草稿重抄进 JSON**，只需编写轻量 `report.json`：
+
+```json
+{
+  "title": "报告标题",
+  "eyebrow": "平台 · 场景",
+  "status_color": "amber",
+  "headline": "一句话核心判断",
+  "meta_chips": ["平台", "场次", "编制"],
+  "verdict": {"summary": "≤50字总判断", "points": ["①...", "②...", "③..."]},
+  "kpis": [{"label": "指标", "value": "数值", "note": "对比基准", "tone": "red"}],
+  "boundaries": [],
+  "replacements": [{"from": "原违规词", "to": "合规替换句"}],
+  "sections": [
+    {"id": "sec-1", "nav": "复盘归因", "title": "场次复盘与卡点", "source_md": "_drafts/livestream-operator.md"},
+    {"id": "sec-2", "nav": "现场执行包", "title": "现场执行包与盯盘触发卡", "source_md": "_drafts/live-room-controller.md"}
+  ],
+  "todos": [{"priority": "下场必改", "tone": "red", "action": "...", "roles": ["主播"], "when": "开播前", "detail": "...", "accept": "..."}]
+}
+```
+
+然后按 `delivery_spec.final_path` **直接加 `--auto-sanitize --delivery-lock` 执行一次原子渲染落盘命令**（`.md` 自动渲染单文件 Markdown，`.html` 渲染单文件 HTML；**禁止先跑普通模式再多轮改稿**）：
+
+```bash
+python skills/livestream-ops/scripts/render_html_report.py \
+  --input report.json --output <delivery_spec.final_path> \
+  --auto-sanitize --delivery-lock [--require-field-pack] [--max-todos N]
+```
+
+- **显式格式与路径绝对优先**：用户要求输出 Markdown 并落在 `./output/` 时，`--output` 必须指向 `./output/<文件名>.md`，**全程严禁生成任何 `.html` 文件**。
+- **一枪原子落盘 + 改稿结束立即交付锁定**：合规补丁收齐进入汇编，或命中剩余轮次紧张（≤15 轮）、单岗超时/报错 ≥2 次、汇编工具调用 ≥3 轮时，立即触发交付锁定，直接带 `--auto-sanitize --delivery-lock` 一次渲染落盘（自动合并 `_drafts/*.md`、剥离 `HANDOFF_BLOCK`、执行 `replacements`、自动清洗外泄、裁切超限 `todos`、非致命门禁降级为 `[WARN]`，保证 `exit 0` 且最终文件必落地）。严禁手写分片合并后再改数字口径。
+- **终检停止条件（硬上限 ≤1 次定向修正）**：仅在极端硬阻断（文件未生成 / 缺用户点名核心交付项）时允许最多 1 次定向修正并重跑覆盖最终路径；**合并/渲染拿到 `[DELIVERED]` 后严禁再改数字口径或开启第 2 轮改稿**。
+- **扫描必出 `[DELIVERED]` + 必发交付登记收口摘要**：必须等待脚本返回 `exit 0` 并读取 stdout 完整 `[DELIVERED] path=... format=... leaks=0` 结果行（若因无 Python 等手写交付文件，写完后立刻补跑 `--verify-file <final_path> --auto-sanitize --delivery-lock` 并读取结果；不得只发起扫描不看结果，不得扫描通过后再改文件），拿到 `[DELIVERED]` 后**立即锁定交付并在对话中向用户发出精简交付登记与收口摘要**（登记最终文件路径、格式、校验状态 `leaks=0`、核心判断、关键数字与 `D1..Dn`/`C1..Cn` 逐条核销）并结束。

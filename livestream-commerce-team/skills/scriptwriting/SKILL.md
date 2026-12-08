@@ -3,7 +3,7 @@ name: scriptwriting
 description: 直播间带货话术库：单品六段骨架、开场钩子、塑品五步、成本拆分、逼单憋单、过款 ABC 链、互动对答、10 类目词库、高危改写与口播念稿语体规范。当用户写直播卖货话术、主播手卡、过款节奏或合规改写直播脚本时使用；不要用于短视频口播五槽位结构卡或平台处罚申诉。
 compatibility: 全部规范为本地 Markdown，无外部依赖。
 metadata:
-  author: likanghebei
+  author: li132
   version: "2.1.0"
 ---
 

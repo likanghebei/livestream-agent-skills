@@ -3,7 +3,7 @@ name: violation-review
 description: 直播与短视频处罚处置及违规复盘库：抖音/微信小店/快手处罚梯度、切片时间戳定位与三方一致核验、申诉举证矩阵、三级整改 SOP、防复发手卡与账号关联风控。当用户收到违规通知、要定级、找违规秒位、判断能否申诉或写整改报告时使用；不要用于日常直播增长操盘或从零写带货话术。
 compatibility: 全部规范为本地 Markdown，无外部依赖。
 metadata:
-  author: likanghebei
+  author: li132
   version: "2.1.0"
 ---
 

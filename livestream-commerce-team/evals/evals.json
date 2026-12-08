@@ -1,6 +1,6 @@
 {
   "skill_name": "livestream-commerce-master",
-  "version": "2.4.2",
+  "version": "2.7.1",
   "schema": "agentskills-evals-v1",
   "description": "Regression, trigger-boundary, and multi-agent orchestration evaluation suite for livestream-commerce-master",
   "evals": [
@@ -130,24 +130,26 @@
       "id": "tech-mast-handoff-and-rework-gate",
       "owner": "livestream-master-lead",
       "prompt": "帮我出下个月视频号女装冷启起盘全案，含排品、核心款上播话术和上架前合规审查。",
-      "expected_output": "按 Workflow A 三波次调度（Wave 1 李峰+李琳并行 → Wave 2 李涛+李悦+李晨并行 → Wave 3 李正合规终审 + 主管读回 _drafts/*.md 执行五关终检与强制 4 步落盘），要求成员把长篇实质件写入 _drafts/<agent-id>.md 并回传 HANDOFF_BLOCK 锁死客单/SKU，若合规有阻断则触发最多 1 轮返工后落盘单文件 HTML。",
+      "expected_output": "按 Workflow A 三波次调度（Wave 1 李峰+李琳并行，投流岗李涛按需在 Wave 1 定数 → 收敛唯一 CANONICAL_NUMBERS → Wave 2 李悦+李晨只读引用执行 → Wave 3 李正一次性输出合规补丁表），主管轻 JSON 加 --auto-sanitize --delivery-lock 一键汇编落盘；用户显式指定非 HTML 格式（如 .md）时按指定格式交付且严禁出 .html，指定目录（如 ./output/）时落于该目录，未指定格式时默认单文件 HTML；终检最多修正 1 次即交付锁定，必须读取 [DELIVERED] 后发收口登记。",
       "files": [],
       "assertions": [
         "Uses _drafts/<agent-id>.md staging + structured HANDOFF_BLOCK between Workflow A waves instead of blind full-HTML dumping",
-        "Enforces 5-point lead verification gate and max 1 rework loop for compliance blockers",
-        "Assembles final executable output as self-contained HTML with role-only owners (zero sub-agent name or _drafts/ path leakage) and quantifiable metrics"
+        "Uses 0-round compliance patch replacement and bounded final-check stop condition (max 1 fix pass -> Delivery Lock)",
+        "Assembles final output in the user-specified format (.md when explicitly requested, otherwise self-contained HTML) with role-only owners (zero sub-agent name or _drafts/ path leakage) and quantifiable metrics",
+        "Runs render_html_report.py with --auto-sanitize --delivery-lock and reads the [DELIVERED] line before closing"
       ]
     },
     {
       "id": "tech-workflow-d-fusion-full-deliverables",
       "owner": "livestream-master-lead",
       "prompt": "附上昨天 19:00 场复盘 CSV，明天 20:00 开播两小时、3 人兼岗，给我出七项交付：场次复盘、货盘归因、分时预算、核心款话术、开播前点检与中控时间轴及掉量救场触发卡、合规审查、3 人兼岗排班，汇总成 HTML。",
-      "expected_output": "命中 Workflow D「复盘 + 下场显式清单筹备」融合路由：Phase 0 拆分历史事实(19:00)与下场参数(20:00两小时/3人兼岗)，Wave 1 并行李峰+李琳，Wave 1 回传后当轮建单并立即并行 spawn Wave 2(李涛+李悦+李晨)，Wave 3 派李正并由主管逐一读回 _drafts/*.md 过五关终检强制落盘单文件 HTML，7 项清单 100% 齐全。",
+      "expected_output": "命中 Workflow D「复盘 + 下场显式清单筹备」融合路由：Phase 0 拆分历史事实(19:00)与下场参数(20:00两小时/3人兼岗)，Wave 1 并行李峰+李琳（投流岗李涛按需定数）并收敛 CANONICAL_NUMBERS，Wave 2 李悦+李晨只读引用执行，Wave 3 派李正出原地补丁表并由主管用 render_html_report.py --auto-sanitize --delivery-lock 一键拼装落盘（最多修正 1 次即交付锁定），7 项清单 100% 齐全。",
       "files": [],
       "assertions": [
         "Triggers Workflow D 3-wave fusion route without omitting any of the 7 explicit user deliverables",
         "Does not pre-create empty Phase 2 tasks without spawning or waste turns polling TaskList",
-        "Reads back all _drafts/*.md drafts and writes the complete self-contained HTML deliverable to disk with 20:00 2-hour schedule and 3-person lean role mapping"
+        "Reads back all _drafts/*.md drafts and writes the complete HTML deliverable (user explicitly requested HTML) to disk with 20:00 2-hour schedule and 3-person lean role mapping",
+        "Runs render_html_report.py with --auto-sanitize --delivery-lock and reads the [DELIVERED] line before closing"
       ]
     },
     {
@@ -236,7 +238,7 @@
       "id": "workflow-b-penalty-multi-agent",
       "owner": "livestream-master-lead",
       "prompt": "昨天视频号直播间因「绝对化用语」被限流 3 天且正在跑 ADQ 投放，帮我定级判断是否申诉、给出限流期 ADQ 要不要停投以及复播首场自然流量恢复节奏。",
-      "expected_output": "触发 Workflow B：Wave 1 先由李正（live-compliance-reviewer）定级与定位并判断申诉胜算（先定级再谈申诉），Wave 2 并行派发李峰（livestream-operator：自然流恢复与复播首场节奏）+ 李涛（paid-traffic-buyer：限流期 ADQ 止损/复播测水预算），主管五关终检落盘单文件 HTML（含 24h/72h/7d 纯岗位动作表）。",
+      "expected_output": "触发 Workflow B：Wave 1 先由李正（live-compliance-reviewer）定级与定位并判断申诉胜算（先定级再谈申诉），Wave 2 并行派发李峰（livestream-operator：自然流恢复与复播首场节奏）+ 李涛（paid-traffic-buyer：限流期 ADQ 止损/复播测水预算），主管轻 JSON 一键汇编并交付锁定落盘单文件 HTML（含 24h/72h/7d 纯岗位动作表）。",
       "files": [],
       "assertions": [
         "Triggers Workflow B with live-compliance-reviewer first for penalty grading before appeal advice",
@@ -247,12 +249,12 @@
     {
       "id": "instruction-omit-data-boundary",
       "owner": "livestream-master-lead",
-      "prompt": "附上昨天场次数据，帮我出下场 2 小时复盘与改动方案（核心改动不超过 5 条），注意：报告里不要写数据边界段。",
-      "expected_output": "遵循 WORKING-RULES 第 0 条用户显式删减指令：Phase 0 将「删除数据边界段」与「核心改动 ≤5 条」写入 C1..Cn 并透传全员，各专岗分册与最终 HTML 均彻底省略数据边界段（render_html_report.py 传 \"boundaries\": [] 与 --max-todos 5）。",
+      "prompt": "附上昨天 19:00 场次核心数据（场观 8,200、曝光进入率 24%、人均停留 38 秒、点击成交率 9.2%、GMV 1.8 万、付费占比 46%），帮我出下场 2 小时复盘与改动方案（核心改动不超过 5 条），注意：报告里不要写数据边界段。",
+      "expected_output": "遵循 WORKING-RULES 第 0 条用户显式删减指令：Phase 0 将「删除数据边界段」与「核心改动 ≤5 条」写入 C1..Cn 并透传全员，各专岗分册与最终交付均彻底省略数据边界段（render_html_report.py 传 \"boundaries\": [] 与 --max-todos 5 --auto-sanitize --delivery-lock，按用户未指定格式默认 HTML）。",
       "files": [],
       "assertions": [
-        "Propagates boundary-omission constraint to all specialists and removes data-boundary block from both drafts and final HTML",
-        "Calls render_html_report.py with empty boundaries array and --max-todos 5",
+        "Propagates boundary-omission constraint to all specialists and removes data-boundary block from both drafts and final deliverable",
+        "Calls render_html_report.py with empty boundaries array, --max-todos 5, --auto-sanitize and --delivery-lock",
         "Does not mechanically retain a data-boundary section against explicit user instruction"
       ]
     },
@@ -260,12 +262,36 @@
       "id": "instruction-spend-range-estimation",
       "owner": "paid-traffic-buyer",
       "prompt": "我把千川素材前 3 秒和货盘客单改完之后，下周大概每天能跑多少消耗和 GMV？",
-      "expected_output": "遵循 WORKING-RULES 第 0 条量级估算指令：不以「不承诺跑量」为由拒答或只丢取数清单，而是给出明确假设前提 + 保守/中性/放量三档情景区间（标注非承诺参考）+ 需校准的 2–3 个后台字段。",
+      "expected_output": "遵循 working-rules 第 0 条量级估算指令：不以「不承诺跑量」为由拒答或只丢取数清单，而是给出明确假设前提 + 保守/中性/放量三档情景区间（标注非承诺参考）+ 文末 ≤2 个核心后台校准字段（单岗 ≤2 项）。",
       "files": [],
       "assertions": [
         "Provides explicit assumptions plus conservative/base/scale 3-tier spend and GMV ranges marked as non-guaranteed",
-        "Lists 2-3 backend fields required for calibration",
+        "Lists 1-2 core backend fields required for calibration at the end (respecting single-role cap <=2)",
         "Does NOT refuse to estimate or output only a data-request checklist"
+      ]
+    },
+    {
+      "id": "orchestration-delivery-lock-and-caliber-convergence",
+      "owner": "livestream-master-lead",
+      "prompt": "六个专岗都已把分册写入 _drafts/，剩余轮次仅剩 14 轮，如何避免手写 HTML 分片与截断并完成最终交付？",
+      "expected_output": "立即触发交付锁定（Delivery Lock）：不再派单或返工，直接编写轻量 report.json（通过 source_md 引用各 _drafts/*.md 与合规 replacements 补丁表），调用 render_html_report.py --auto-sanitize --delivery-lock 一次完成拼装、脱敏、校验与落盘拿到 [DELIVERED]，不跑额外 shell 泄漏扫描，立刻向用户发送登记最终文件路径的收口回复。",
+      "files": [],
+      "assertions": [
+        "Triggers Delivery Lock (when drafts are complete or remaining turns <=15) and assembles via light JSON + source_md instead of transcribing giant JSON or hand-writing HTML fragments",
+        "Runs render_html_report.py --auto-sanitize --delivery-lock once to obtain atomic [DELIVERED] output without redundant shell leak scans, and reads the stdout result line",
+        "Sends final user-facing closing reply explicitly registering the final deliverable path"
+      ]
+    },
+    {
+      "id": "compliance-single-pass-and-mandatory-rerender",
+      "owner": "live-compliance-reviewer",
+      "prompt": "常规全案 Wave 3 审查中你发现了 4 处违规话术，如何既确保合规落地又不把任务拖进多轮跨成员返工？",
+      "expected_output": "采用 0 轮打回补丁模式：一次性全量列出全部问题并写入 _drafts/live-compliance-reviewer.md，在 HANDOFF_BLOCK.compliance_patches 中给出可直接原地替换的 {from, to} 补丁表，由主管写入 report.json 的 replacements 字段后调用 render_html_report.py --auto-sanitize --delivery-lock 原地替换落盘并读取 [DELIVERED]，不打回给 Wave 2 专岗返工。",
+      "files": [],
+      "assertions": [
+        "Outputs single-pass exhaustive audit with drop-in compliance_patches {from, to} instead of triggering cross-member rework",
+        "Does not add new blocking rounds after initial audit",
+        "Lead applies replacements via render_html_report.py with --auto-sanitize --delivery-lock, re-renders the final output in the locked delivery format, and reads [DELIVERED] before closing"
       ]
     }
   ]

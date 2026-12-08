@@ -3,8 +3,8 @@ name: livestream-ops
 description: 电商直播操盘方法论库，覆盖抖音/视频号/快手/淘宝直播的指标基准、六类目校准、GMV目标拆解、高客单核销与腾讯线索链路、货盘分层、五维四率诊断、投流与合规红线。当用户要做账号诊断、直播方案、货盘排品、投流预算、场次复盘或算保本单量时使用；不要用于写直播单品逐字话术卡或视频逐帧抽帧诊断。
 compatibility: 全部规范为本地 Markdown；可选运行 scripts/roi_calc.py 与 scripts/render_html_report.py（零外部依赖 Python 3.8+）。
 metadata:
-  author: likanghebei
-  version: "2.4.2"
+  author: li132
+  version: "2.7.1"
 ---
 
 # 直播操盘方法论库
@@ -51,7 +51,7 @@ metadata:
 | `references/wechat-store-rules.md` | 微信小店 19 类处罚、虚假宣传四级、功效/材质造假、广告法禁用词 | 被处罚、申诉、微信侧合规 |
 | `references/wechat-native-ads.md` | 视频号原生广告链路、主体认证、素材、0 曝光排查 | 投 ADQ、广告被驳回 |
 | `references/account-association-check.md` | 10 个账号关联维度、自查表、被关联处理 | 多账号运营、被判关联、申诉 |
-| `references/handoff-protocol.md` | 多专家结构化交接块（HANDOFF_BLOCK）、双栏口径锁与主管五关终检门禁 | 跨域工作流交接与终检 |
+| `references/handoff-protocol.md` | 多专家交接协议（`HANDOFF_BLOCK`、`CANONICAL_NUMBERS`、0 轮打回补丁、终检停止条件与交付锁定） | 跨域工作流交接与汇编落盘 |
 | `references/html-report-spec.md` | HTML 交付版面规范（首屏黄金三件套、组件、语义配色、可勾选纯岗位清单）与零子 Agent 外泄红线 | 生成任何对外 HTML 报告前必读 |
 | `scripts/roi_calc.py` | 6 口径保本单量、5 情景、敏感性测试、高客单核销与 GMV 拆解脚本（零依赖） | 算保本、算核销、算备货、拆月度 GMV 目标 |
 | `scripts/render_html_report.py` | 零依赖单文件 HTML 报告渲染器（自动套用 `html-report-spec.md` 6 项规范并扫描防子 Agent 外泄） | 主管最终汇编或单域直出默认 HTML 交付物 |
@@ -65,12 +65,12 @@ metadata:
 5. **落模板**：`templates.md` 出文档，`runbook-checklist.md` 出执行动作。
 6. **过合规**：`platform-rules.md` 检查一遍表达与资质。
 
-## 交付格式（默认 HTML，优先脚本渲染）
+## 交付格式（用户显式格式/路径优先 > 默认 HTML）
 
-面向用户的最终书面产出默认整理成一份自包含的 HTML 文件交付，**严格遵循 `references/html-report-spec.md`**（样式内嵌、离线可开、支持打印；首屏 3 秒抓重点、粘性目录、去竖线语义高亮表、章节内可勾选点检/触发卡 `checklist` 与文末可勾选纯岗位行动清单）。**优先调用 `scripts/render_html_report.py` 从结构化 JSON 一键渲染**，避免每次手写上千行 HTML/CSS 消耗输出 token（若用户明确要求删除数据边界段，传 `"boundaries": []` 遵从省略）。**团队协同模式下，仅由主管最终渲染一次 HTML，子 Agent 严禁各自生成 HTML**；对外交付严禁出现子 Agent 姓名与 Agent ID，行动项只标直播间真实岗位。用户明确要 PPT/Excel/Word/Markdown/纯文本时按指定格式产出，不反问。对话里只给判断与关键动作的摘要，完整内容留在 HTML 文件里。
+**用户的显式格式（如单文件 Markdown `.md`）与输出路径（如 `./output/`）优先级绝对高于默认 HTML 规范**；未指定格式时，面向用户的最终书面产出默认整理成一份自包含的 HTML 文件交付（遵循 `references/html-report-spec.md`）。**无论交付 `.md` 还是 `.html`，均优先调用 `scripts/render_html_report.py`**（按 `--output` 后缀自动渲染单文件 Markdown 或 HTML，执行 `replacements` 补丁、防外泄清洗与门禁校验，并输出 `[DELIVERED]` 完成收尾校验登记；手工文件可用 `--verify-file <path> --auto-sanitize` 终检）。**团队协同模式下，仅由主管最终渲染落盘，子 Agent 严禁各自生成最终交付文件**；对外交付严禁出现子 Agent 姓名与 Agent ID，行动项只标直播间真实岗位；落盘拿到 `[DELIVERED]` 后必须在对话里发精简交付登记与收口摘要。
 
 ## 三条硬约束
 
-1. **不编数（按需给前提化区间 + 遵从删减指令）**：缺哪个真实后台数据就写明缺，禁止虚构具体实测数字；若用户明确追问「改完大概能跑多少消耗/GMV」，**严禁以“不承诺跑量”为由删除估算段或只给取数清单拒答**，必须以「明确假设前提 + 保守/中性/放量三档区间（标注非承诺参考）+ 校准所需 2–3 个后台字段」正面回应；若用户明确要求删除数据边界段，主文档与各专岗分册同步省略。
+1. **不编数（按需给前提化区间 + 遵从删减指令）**：缺哪个真实后台数据就写明缺，禁止虚构具体实测数字；若用户明确追问「改完大概能跑多少消耗/GMV」，**严禁以“不承诺跑量”为由删除估算段或只给取数清单拒答**，必须以「明确假设前提 + 保守/中性/放量三档区间（标注非承诺参考）+ 文末校准所需后台字段（单岗 ≤2 个、全团合并 ≤3 个）」正面回应；若用户明确要求删除数据边界段，主文档与各专岗分册同步省略。
 2. **不跳层**：漏斗从曝光往下逐层看，上一层没解决不谈下一层。
 3. **不空谈**：每个结论必须配动作（谁、做什么、何时、验收口径）。

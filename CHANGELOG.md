@@ -2,6 +2,26 @@
 
 All notable repository-level changes to `livestream-agent-skills` are documented in this file.
 
+## [v1.3.0] - 2026-12-08
+
+### Pack Updates
+
+- **`livestream-commerce-team` (`v2.4.2` → `v2.7.1` / plugin ID: `livestream-commerce-master`)**：
+  - **架构级去冲突重构（轻 JSON + 0 轮打回 + Delivery Lock）**：
+    - `skills/livestream-ops/scripts/render_html_report.py` 升级为「轻 JSON + `source_md` 自动拼装 `_drafts/*.md` + `replacements` 原地合规补丁替换 + `--auto-sanitize` 自动脱敏 + `--delivery-lock` 原子落盘 + `[DELIVERED]` 校验」；同步支持 `.md`/`.html` 自动渲染与 `--verify-file` 独立终检。
+    - 常规全案升级为合规「0 轮打回」一次性清仓审查与原地补丁模式，消除多岗返工死循环；明确跨成员 0 轮打回、主管终检最多修正 1 次即触发交付锁定（含「剩余轮次 ≤15 轮」保底触发条件）。
+    - 定数岗（操盘 + 选品 + 投流）全部前置 Wave 1 并行收敛，由主管冻结唯一 `CANONICAL_NUMBERS`（含明确否决项），Wave 2/3 只读引用。
+  - **运行时引用链与单一真源修复**：
+    - 修正 `agents/` 下 8 个成员规范中的错误回传对象（`team-lead` → `livestream-master-lead`）。
+    - 新增 `skills/working-rules/SKILL.md` 并注册进 `.codebuddy-plugin/plugin.json` 与全部 9 个 Agent frontmatter，确保工作规则在运行时真正进入上下文；`scripts/validate_pack.py` 新增根目录 `WORKING-RULES.md` 与 `skills/working-rules/SKILL.md` 12 条正文及版本号一致性自动校验。
+    - 轮次上限扩容：主理人 `maxTurns` 80 → 150，8 位成员 20/35 → 50；主理人补齐 TeamCreate 铁律（4 条正则 + 5 条红线及单域直派/熔断例外）。
+  - **指令遵从、防外泄扩容与业务红线加固**：
+    - 拆分「显式指定非 HTML 格式」与「显式指定输出目录」两个独立维度，避免仅指定目录时误禁 HTML；统一单岗必要校准字段 ≤2 项、全团合并 ≤3 项放文末（严禁多字段打包计项）。
+    - `render_html_report.py` 防外泄词表与 `--auto-sanitize` 增补 `CANONICAL_NUMBERS`、`delivery_spec`、`compliance_patches`、`TeamCreate`、`SendMessage` 等内部编排词拦截。
+    - 业务红线显式化：话术岗写入「真实可售库存 ÷ 本场轮次」放量公式；合规岗明确全量拒绝拼音/拆词/AABB 等规避手法；`plugin.json` 中文展示描述 `displayDescription.zh` 精简至 50 字。
+  - **全量验证与四维质检基线**：
+    - `scripts/validate_pack.py` 与 11 项脚本单元测试（`tests/test_scripts.py`）全部通过；25 条端到端模型评测（覆盖全部 9 个 Agent 角色）25/25 通过；真实 3 波次 Workflow D 端到端磁盘 L1 核验 9/9 通过；Obsidian 四维质检综合得分 81.9 / 100（TRACE 4.1 / 5.0）。
+
 ## [v1.2.0] - 2026-12-07
 
 ### Pack Updates

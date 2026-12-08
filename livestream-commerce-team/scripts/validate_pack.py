@@ -133,6 +133,20 @@ def check_pack(root: Path) -> List[str]:
             if vm and vm.group(1) != p_ver:
                 errors.append(f"版本不一致: plugin.json({p_ver}) vs skills/livestream-ops/SKILL.md({vm.group(1)})")
 
+        wr_skill = root / "skills/working-rules/SKILL.md"
+        wr_root = root / "WORKING-RULES.md"
+        if wr_skill.exists():
+            wvm = re.search(r'version:\s*["\']?([^\s"\']+)', wr_skill.read_text(encoding="utf-8"))
+            if wvm and wvm.group(1) != p_ver:
+                errors.append(f"版本不一致: plugin.json({p_ver}) vs skills/working-rules/SKILL.md({wvm.group(1)})")
+        if wr_skill.exists() and wr_root.exists():
+            def _rules_body(p: Path) -> str:
+                txt = p.read_text(encoding="utf-8").replace("\r\n", "\n")
+                idx = txt.find("## 0.")
+                return txt[idx:].strip() if idx != -1 else txt.strip()
+            if _rules_body(wr_skill) != _rules_body(wr_root):
+                errors.append("双份工作规则分叉: skills/working-rules/SKILL.md 与 WORKING-RULES.md 的 12 条正文不一致")
+
         member_ids = [m["id"] for m in plugin.get("members", [])]
         agent_stems = sorted(p.stem for p in (root / "agents").glob("*.md"))
         if sorted(member_ids) != agent_stems:
@@ -164,9 +178,22 @@ def check_pack(root: Path) -> List[str]:
         lead_md = root / "agents/livestream-master-lead.md"
         if lead_md.exists():
             ltxt = lead_md.read_text(encoding="utf-8")
-            for flag in ("--require-field-pack", "--max-todos"):
+            if len(ltxt) > 8500:
+                errors.append(f"agents/livestream-master-lead.md 超过精简预算 ({len(ltxt)} > 8500 字符)，防止规则过载回流")
+            for flag in ("--require-field-pack", "--max-todos", "--auto-sanitize", "--verify-file", "--delivery-lock", "source_md", "replacements", "delivery_spec", "CANONICAL_NUMBERS", "终检停止条件", "交付锁定", "[DELIVERED]", "改后必重渲染", "合并/渲染后严禁再改数字口径"):
                 if flag not in ltxt:
-                    errors.append(f"agents/livestream-master-lead.md 未绑定渲染脚本校验参数: {flag}")
+                    errors.append(f"agents/livestream-master-lead.md 缺少关键收口约束: {flag}")
+        comp_md = root / "agents/live-compliance-reviewer.md"
+        if comp_md.exists():
+            ctxt = comp_md.read_text(encoding="utf-8")
+            for tok in ("compliance_patches", "不打回给 Wave 2 专岗返工"):
+                if tok not in ctxt:
+                    errors.append(f"agents/live-compliance-reviewer.md 缺少合规 0 轮打回补丁约束: {tok}")
+        for af in sorted((root / "agents").glob("*.md")):
+            if af.stem in ("livestream-master-lead", "live-compliance-reviewer"):
+                continue
+            if "首轮提交即冻结口径" not in af.read_text(encoding="utf-8"):
+                errors.append(f"agents/{af.name} 缺少首轮提交即冻结口径约束")
 
     # 3b. Backticked path check across ALL markdown files
     for md in sorted(root.rglob("*.md")):
@@ -190,9 +217,11 @@ def check_pack(root: Path) -> List[str]:
         ("规避指导回流", r"敏感词的三种现场处理|敏感词用拼音(或拆词)?替代"),
         ("违规模板回流", r"山区滞销的农产品|点赞到 1 万发红包|老板你看粉丝这么热情，再多送"),
         ("子Agent外泄规则回流", r"责任人写完整姓名|标注来源成员：跨域汇编时标清"),
-        ("旧门禁口径漂移", r"四关终检|4-point lead evaluator gate"),
+        ("旧门禁口径漂移", r"四关终检|五关终检|4-point lead evaluator gate"),
+        ("无停止条件返工回流", r"任一项不通过即返工修正"),
         ("禁写草稿文件反模式回流", r"不要写文件，只在回复正文输出"),
         ("旧分册汇编冲突回流", r"主文档只放索引与结论"),
+        ("默认HTML覆盖显式格式回流", r"书面交付默认 HTML|完整汇编进最终单文件 HTML|拼装为可勾选 HTML"),
     ]
     for md in root.rglob("*.md"):
         text = md.read_text(encoding="utf-8")

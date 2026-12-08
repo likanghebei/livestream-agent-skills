@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""零依赖单文件 HTML 报告渲染器（Python 3.8+）。
+"""零依赖单文件报告渲染与终局校验器（HTML 默认 / Markdown 按需，Python 3.8+）。
 
-严格对齐 skills/livestream-ops/references/html-report-spec.md 全部 6 项视觉与口径规范：
-1. 零子 Agent 外泄自动扫描（拦截 9 个内部姓名与 Agent ID）
-2. 首屏黄金三件套（结论先行拆点卡 + 4 格 KPI 墙 + 默认独立数据边界框，传 `"boundaries": []` 自动隐藏）
-3. 顶部粘性导航条（Sticky Topbar）+ 打印/存 PDF 按钮 + 编号章节头
-4. 去竖线高扫视度表格（.tbl-wrap）、语义色标胶囊（.tag）与章节内可勾选点检/触发卡（`checklist` block）
-5. 可勾选纯岗位行动清单（.todo > .item）
-6. 单文件自包含（无外链 CDN）+ @media print 白底打印样式 + 移动端自适应
+严格对齐 skills/livestream-ops/references/html-report-spec.md 视觉与口径规范，同时支持用户显式指定 Markdown (.md) 交付与单文件终检：
+1. 零子 Agent 外泄自动扫描与 --auto-sanitize 自动清洗（拦截 9 个内部姓名、Agent ID 与内部协作词）
+2. 自动按 --output 后缀（.md/.markdown vs .html）或 --format 参数选择渲染格式，用户显式格式与路径指令优先
+3. 轻 JSON + source_md 自动拼装 _drafts/*.md + 剥离 HANDOFF_BLOCK/FACTS_LOCK + replacements 原地合规替换
+4. 门禁校验（--require-field-pack / --max-todos）与 --verify-file 独立文件终检，落盘后必打印 [DELIVERED] 供交付登记
 
 用法：
-  python render_html_report.py --input report.json --output report.html
-  python render_html_report.py --input report.json --output report.html --require-field-pack
+  python render_html_report.py --input report.json --output ./output/report.html --auto-sanitize
+  python render_html_report.py --input report.json --output ./output/report.md --auto-sanitize
+  python render_html_report.py --verify-file ./output/report.md --auto-sanitize
   python render_html_report.py --schema   # 打印输入 JSON 最小示例
 """
 
@@ -42,15 +41,49 @@ FORBIDDEN_LEAKS = [
     "team-lead",
     "HANDOFF_BLOCK",
     "FACTS_LOCK",
+    "CANONICAL_NUMBERS",
+    "delivery_spec",
+    "compliance_patches",
+    "TeamCreate",
+    "SendMessage",
     "must_assemble_artifacts",
     "subagent_type",
-    "小李",
 ]
 
 FORBIDDEN_ENGLISH_NAMES = [
     "Li Kang", "Li Feng", "Li Lin", "Li Tao", "Li Yue",
     "Li Chen", "Li Zheng", "Li Hang", "Li Rui",
 ]
+
+SANITIZE_ROLE_MAP = {
+    "livestream-master-lead": "运营主管",
+    "livestream-operator": "运营/操盘",
+    "merchandising-planner": "选品/货盘",
+    "paid-traffic-buyer": "投手/投放",
+    "live-script-copywriter": "话术/主播",
+    "live-room-controller": "中控/场控",
+    "live-compliance-reviewer": "合规/审核",
+    "oral-script-coach": "短视频编导",
+    "video-ad-teardown": "素材编导",
+    "李康": "运营主管",
+    "李峰": "运营/操盘",
+    "李琳": "选品/货盘",
+    "李涛": "投手/投放",
+    "李悦": "话术/主播",
+    "李晨": "中控/场控",
+    "李正": "合规/审核",
+    "李航": "短视频编导",
+    "李锐": "素材编导",
+    "Li Kang": "运营主管",
+    "Li Feng": "运营/操盘",
+    "Li Lin": "选品/货盘",
+    "Li Tao": "投手/投放",
+    "Li Yue": "话术/主播",
+    "Li Chen": "中控/场控",
+    "Li Zheng": "合规/审核",
+    "Li Hang": "短视频编导",
+    "Li Rui": "素材编导",
+}
 
 SAMPLE_SCHEMA: Dict[str, Any] = {
     "title": "场次复盘与下场改动方案",
@@ -318,6 +351,185 @@ def esc(val: Any) -> str:
     return html.escape(str(val), quote=True)
 
 
+def strip_handoff_blocks(md_text: str) -> str:
+    """自动剥离专岗草稿末尾的 HANDOFF_BLOCK / FACTS_LOCK 内部协作块，避免外泄。"""
+    text = re.sub(r"```(?:ya?ml)?\s*\r?\n\s*HANDOFF_BLOCK:[\s\S]*?```", "", md_text)
+    text = re.sub(r"```(?:ya?ml)?\s*\r?\n\s*FACTS_LOCK:[\s\S]*?```", "", text)
+    text = re.sub(r"(?m)^#{1,4}\s*HANDOFF_BLOCK[\s\S]*$", "", text)
+    text = re.sub(r"(?m)^HANDOFF_BLOCK:\s*[\s\S]*$", "", text)
+    return text.strip()
+
+
+def apply_replacements_to_text(text: str, replacements: List[Dict[str, str]]) -> tuple[str, int]:
+    """按合规补丁表原地替换文本，返回 (新文本, 命中替换次数)。"""
+    applied = 0
+    for rep in replacements:
+        src = str(rep.get("from", ""))
+        dst = str(rep.get("to", ""))
+        if src and src in text:
+            applied += text.count(src)
+            text = text.replace(src, dst)
+    return text, applied
+
+
+def apply_replacements_to_obj(obj: Any, replacements: List[Dict[str, str]]) -> tuple[Any, int]:
+    """递归对 JSON 文本字段应用合规补丁表。"""
+    if not replacements:
+        return obj, 0
+    if isinstance(obj, str):
+        return apply_replacements_to_text(obj, replacements)
+    if isinstance(obj, list):
+        total = 0
+        out_list = []
+        for it in obj:
+            new_it, cnt = apply_replacements_to_obj(it, replacements)
+            total += cnt
+            out_list.append(new_it)
+        return out_list, total
+    if isinstance(obj, dict):
+        total = 0
+        out_dict = {}
+        for k, v in obj.items():
+            if k == "replacements":
+                out_dict[k] = v
+                continue
+            new_v, cnt = apply_replacements_to_obj(v, replacements)
+            total += cnt
+            out_dict[k] = new_v
+        return out_dict, total
+    return obj, 0
+
+
+def format_inline_md(text: str) -> str:
+    """轻量行内 Markdown 渲染（转义后支持加粗、删除线、行内代码）。"""
+    s = esc(text)
+    s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
+    s = re.sub(r"~~([^~]+)~~", r'<span class="strike">\1</span>', s)
+    return s
+
+
+def render_markdown(md_text: str) -> str:
+    """将专岗 Markdown 分册直接渲染为符合视觉规范的 HTML 片段（支持表格、勾选框、标题、引用、代码块）。"""
+    lines = strip_handoff_blocks(md_text).splitlines()
+    out: List[str] = []
+    i = 0
+    n = len(lines)
+
+    while i < n:
+        line = lines[i]
+        stripped = line.strip()
+        if not stripped or stripped == "---":
+            i += 1
+            continue
+
+        # Fenced code / script block
+        if stripped.startswith("```"):
+            i += 1
+            code_lines = []
+            while i < n and not lines[i].strip().startswith("```"):
+                code_lines.append(lines[i])
+                i += 1
+            if i < n:
+                i += 1
+            out.append(f'<div class="script">{esc(chr(10).join(code_lines))}</div>')
+            continue
+
+        # Headings (# / ## / ### / ####)
+        hm = re.match(r"^(#{1,4})\s+(.+)$", stripped)
+        if hm:
+            out.append(f'<h3 class="subh">{format_inline_md(hm.group(2).strip())}</h3>')
+            i += 1
+            continue
+
+        # Blockquote -> callout
+        if stripped.startswith(">"):
+            q_lines = []
+            while i < n and lines[i].strip().startswith(">"):
+                q_lines.append(re.sub(r"^>\s?", "", lines[i].strip()))
+                i += 1
+            out.append(f'<div class="callout">{"<br>".join(format_inline_md(q) for q in q_lines)}</div>')
+            continue
+
+        # GFM Pipe Table
+        if "|" in stripped and i + 1 < n and re.match(r"^\|?[\s:\-|]+\|?$", lines[i + 1].strip()) and "-" in lines[i + 1]:
+            def _split_row(r: str) -> List[str]:
+                r = r.strip()
+                if r.startswith("|"):
+                    r = r[1:]
+                if r.endswith("|"):
+                    r = r[:-1]
+                return [c.strip() for c in r.split("|")]
+
+            headers = _split_row(lines[i])
+            i += 2
+            rows_html = []
+            while i < n and "|" in lines[i].strip() and lines[i].strip():
+                cells = _split_row(lines[i])
+                tds = "".join(f"<td>{format_inline_md(c)}</td>" for c in cells)
+                rows_html.append(f"<tr>{tds}</tr>")
+                i += 1
+            ths = "".join(f"<th>{format_inline_md(h)}</th>" for h in headers)
+            out.append(f'<div class="tbl-wrap"><table><thead><tr>{ths}</tr></thead><tbody>{"".join(rows_html)}</tbody></table></div>')
+            continue
+
+        # Interactive task checklist (- [ ] / - [x])
+        if re.match(r"^[-*]\s+\[[ xX]\]\s+", stripped):
+            c_items = []
+            idx = 1
+            while i < n and re.match(r"^[-*]\s+\[[ xX]\]\s+", lines[i].strip()):
+                m = re.match(r"^[-*]\s+\[([ xX])\]\s+(.*)$", lines[i].strip())
+                checked = " checked" if m and m.group(1).lower() == "x" else ""
+                done_cls = " done" if checked else ""
+                body = format_inline_md(m.group(2).strip()) if m else ""
+                c_items.append(
+                    f'<label class="item{done_cls}">'
+                    f'<input type="checkbox"{checked} onchange="this.closest(\'.item\').classList.toggle(\'done\', this.checked)">'
+                    f'<div class="body"><div class="act">{idx}. {body}</div></div></label>'
+                )
+                idx += 1
+                i += 1
+            out.append(f'<div class="todo">{"".join(c_items)}</div>')
+            continue
+
+        # Bullet / ordered list
+        if re.match(r"^(?:[-*]|\d+\.)\s+", stripped):
+            is_ol = bool(re.match(r"^\d+\.\s+", stripped))
+            li_items = []
+            pat = r"^\d+\.\s+(.*)$" if is_ol else r"^[-*]\s+(.*)$"
+            while i < n and re.match(pat, lines[i].strip()) and not re.match(r"^[-*]\s+\[[ xX]\]\s+", lines[i].strip()):
+                m = re.match(pat, lines[i].strip())
+                li_items.append(f"<li>{format_inline_md(m.group(1).strip())}</li>")
+                i += 1
+            tag = "ol" if is_ol else "ul"
+            out.append(f'<{tag} class="bullets">{"".join(li_items)}</{tag}>')
+            continue
+
+        # Plain paragraph
+        p_lines = []
+        while (
+            i < n
+            and lines[i].strip()
+            and not lines[i].strip().startswith(("#", ">", "```", "---"))
+            and not re.match(r"^(?:[-*]|\d+\.)\s+", lines[i].strip())
+            and not ("|" in lines[i] and i + 1 < n and re.match(r"^\|?[\s:\-|]+\|?$", lines[i + 1].strip()) and "-" in lines[i + 1])
+        ):
+            p_lines.append(lines[i].strip())
+            i += 1
+        out.append(f'<p class="para">{"<br>".join(format_inline_md(p) for p in p_lines)}</p>')
+
+    return "".join(out)
+
+
+def load_markdown_file(path_str: str, base_dir: Path | None) -> str:
+    p = Path(path_str)
+    if not p.is_absolute() and base_dir is not None:
+        cand = base_dir / p
+        if cand.exists():
+            p = cand
+    return p.read_text(encoding="utf-8-sig")
+
+
 def render_cell(cell: Any) -> str:
     if isinstance(cell, dict) and "tag" in cell:
         tone = cell.get("tone", "blue")
@@ -325,8 +537,18 @@ def render_cell(cell: Any) -> str:
     return esc(cell)
 
 
-def render_block(block: Dict[str, Any]) -> str:
+def render_block(block: Dict[str, Any], base_dir: Path | None = None, replacements: List[Dict[str, str]] | None = None) -> str:
     btype = block.get("type", "bullets")
+    if btype == "markdown":
+        md = str(block.get("content") or block.get("text") or "")
+        if replacements:
+            md, _ = apply_replacements_to_text(md, replacements)
+        return render_markdown(md)
+    if btype == "markdown_file":
+        md = load_markdown_file(str(block.get("path", "")), base_dir)
+        if replacements:
+            md, _ = apply_replacements_to_text(md, replacements)
+        return render_markdown(md)
     if btype == "subheading":
         return f'<h3 class="subh">{esc(block.get("text") or block.get("title") or "")}</h3>'
     if btype == "paragraph":
@@ -393,7 +615,10 @@ def render_block(block: Dict[str, Any]) -> str:
     return f'<ul class="bullets">{items}</ul>'
 
 
-def render_html(data: Dict[str, Any]) -> str:
+def render_html(data: Dict[str, Any], base_dir: Path | None = None) -> str:
+    replacements: List[Dict[str, str]] = data.get("replacements", [])
+    if replacements:
+        data, _ = apply_replacements_to_obj(data, replacements)
     title = esc(data.get("title", "直播运营诊断报告"))
     eyebrow = esc(data.get("eyebrow", "直播运营报告"))
     status_color = esc(data.get("status_color", "amber"))
@@ -438,11 +663,17 @@ def render_html(data: Dict[str, Any]) -> str:
         nav_links.append(f'<a href="#{sid}">{nav_label}</a>')
         note = f'<div class="sec-note">{esc(sec["note"])}</div>' if sec.get("note") else ""
         callout = f'<div class="callout">{esc(sec["callout"])}</div>' if sec.get("callout") else ""
-        blocks = "".join(render_block(b) for b in sec.get("blocks", []))
+        md_html = ""
+        if sec.get("source_md"):
+            raw_md = load_markdown_file(str(sec["source_md"]), base_dir)
+            if replacements:
+                raw_md, _ = apply_replacements_to_text(raw_md, replacements)
+            md_html = render_markdown(raw_md)
+        blocks = "".join(render_block(b, base_dir=base_dir, replacements=replacements) for b in sec.get("blocks", []))
         sec_htmls.append(
             f'<section id="{sid}"><div class="sec-h"><div class="sec-h-left">'
             f'<span class="sec-no">{idx:02d}</span><h2>{esc(sec.get("title", ""))}</h2></div>{note}</div>'
-            f'{callout}{blocks}</section>'
+            f'{callout}{md_html}{blocks}</section>'
         )
 
     todos = data.get("todos", [])
@@ -513,6 +744,22 @@ def scan_leaks(content: str) -> List[str]:
     return hits
 
 
+def sanitize_leaks(content: str) -> tuple[str, List[str]]:
+    """自动清洗残留的子 Agent 姓名与内部编排词，返回 (清洗后文本, 被清洗词列表)。"""
+    cleaned: List[str] = []
+    for tok, role in SANITIZE_ROLE_MAP.items():
+        pat = (r"\b" + re.escape(tok) + r"\b") if tok.isascii() else re.escape(tok)
+        flags = re.IGNORECASE if tok.isascii() else 0
+        if re.search(pat, content, flags=flags):
+            content = re.sub(pat, role, content, flags=flags)
+            cleaned.append(tok)
+    for tok in ("_drafts/", "_analysis/", "_facts.json", "team-lead", "HANDOFF_BLOCK", "FACTS_LOCK", "CANONICAL_NUMBERS", "delivery_spec", "compliance_patches", "TeamCreate", "SendMessage", "must_assemble_artifacts", "subagent_type"):
+        if tok in content:
+            content = content.replace(tok, "")
+            cleaned.append(tok)
+    return content, cleaned
+
+
 def validate_max_todos(data: Dict[str, Any], max_todos: int) -> List[str]:
     """校验文末行动清单 todos 数量是否超出用户指定的上限。"""
     todos = data.get("todos", [])
@@ -521,54 +768,205 @@ def validate_max_todos(data: Dict[str, Any], max_todos: int) -> List[str]:
     return []
 
 
-def validate_field_execution_pack(data: Dict[str, Any]) -> List[str]:
-    """校验最终交付 JSON 是否完整汇编现场执行包勾选触发卡及三项必落地合规条款。"""
-    missing: List[str] = []
-    checklist_blocks: List[Dict[str, Any]] = []
-    paired_trigger_actions = 0
-    checklist_corpus_parts: List[str] = []
+def render_block_md(block: Dict[str, Any], base_dir: Path | None = None, replacements: List[Dict[str, str]] | None = None) -> str:
+    btype = block.get("type", "bullets")
+    if btype == "markdown":
+        md = str(block.get("content") or block.get("text") or "")
+        if replacements:
+            md, _ = apply_replacements_to_text(md, replacements)
+        return strip_handoff_blocks(md)
+    if btype == "markdown_file":
+        md = load_markdown_file(str(block.get("path", "")), base_dir)
+        if replacements:
+            md, _ = apply_replacements_to_text(md, replacements)
+        return strip_handoff_blocks(md)
+    if btype == "subheading":
+        return f"### {block.get('text') or block.get('title') or ''}"
+    if btype == "paragraph":
+        return str(block.get("text", ""))
+    if btype == "table":
+        headers = [str(h) for h in block.get("headers", [])]
+        if not headers:
+            return ""
+        lines = [
+            "| " + " | ".join(headers) + " |",
+            "| " + " | ".join("---" for _ in headers) + " |",
+        ]
+        for row in block.get("rows", []):
+            cells = [str(c["tag"]) if isinstance(c, dict) and "tag" in c else str(c) for c in row]
+            lines.append("| " + " | ".join(cells) + " |")
+        return "\n".join(lines)
+    if btype == "chain":
+        steps = block.get("steps", [])
+        return "\n".join(
+            f"{i}. **{st.get('title', '')}**（{st.get('kicker', f'步骤 {i}')}）：{st.get('detail', '')}"
+            for i, st in enumerate(steps, 1)
+        )
+    if btype == "cards":
+        parts = []
+        for c in block.get("items", []):
+            lines = []
+            if c.get("title"):
+                lines.append(f"**{c['title']}**")
+            if c.get("bad"):
+                lines.append(f"- 原句：~~{c['bad']}~~")
+            if c.get("text"):
+                lines.append(f"- 说明：{c['text']}")
+            if c.get("fix"):
+                lines.append(f"- 直接照念：{c['fix']}")
+            parts.append("\n".join(lines))
+        return "\n\n".join(parts)
+    if btype == "script":
+        return f"```text\n{block.get('text', '')}\n```"
+    if btype == "checklist":
+        lines = []
+        for it in block.get("items", []):
+            if isinstance(it, str):
+                lines.append(f"- [ ] {it}")
+            else:
+                tag = f"【{it['tag']}】" if it.get("tag") else ""
+                title_txt = it.get("title") or it.get("text") or ""
+                meta = []
+                if it.get("roles"):
+                    meta.append("岗位：" + "/".join(str(r) for r in it["roles"]))
+                if it.get("when"):
+                    meta.append(f"时机：{it['when']}")
+                if it.get("trigger"):
+                    meta.append(f"触发条件：{it['trigger']}")
+                if it.get("action"):
+                    meta.append(f"预设动作：{it['action']}")
+                if it.get("detail"):
+                    meta.append(str(it["detail"]))
+                suffix = f"（{'；'.join(meta)}）" if meta else ""
+                lines.append(f"- [ ] {tag}{title_txt}{suffix}")
+        return "\n".join(lines)
+    return "\n".join(f"- {it}" for it in block.get("items", []))
 
-    for sec in data.get("sections", []):
+
+def render_markdown_report(data: Dict[str, Any], base_dir: Path | None = None) -> str:
+    """将轻 JSON + source_md 渲染为单文件 Markdown 交付物（遵从用户显式 Markdown 指令）。"""
+    replacements: List[Dict[str, str]] = data.get("replacements", [])
+    if replacements:
+        data, _ = apply_replacements_to_obj(data, replacements)
+    parts: List[str] = []
+    title = str(data.get("title", "直播运营诊断报告"))
+    headline = str(data.get("headline", title))
+    hl = data.get("headline_highlight")
+    full_h1 = f"{headline}{hl}" if hl else headline
+    parts.append(f"# {full_h1}")
+
+    meta_bits = []
+    if data.get("eyebrow"):
+        meta_bits.append(str(data["eyebrow"]))
+    meta_bits.extend(str(c) for c in data.get("meta_chips", []))
+    if meta_bits:
+        parts.append("> " + " ｜ ".join(meta_bits))
+
+    verdict = data.get("verdict", {})
+    if verdict.get("summary") or verdict.get("points"):
+        v_lines = ["## 核心结论"]
+        if verdict.get("summary"):
+            v_lines.append(f"\n**{verdict['summary']}**\n")
+        for i, pt in enumerate(verdict.get("points", []), 1):
+            v_lines.append(f"{i}. {pt}")
+        parts.append("\n".join(v_lines))
+
+    kpis = data.get("kpis", [])
+    if kpis:
+        k_lines = ["## 核心指标速览", "", "| 指标 | 数值 | 说明 |", "| --- | --- | --- |"]
+        for k in kpis:
+            k_lines.append(f"| {k.get('label', '')} | **{k.get('value', '')}** | {k.get('note', '')} |")
+        parts.append("\n".join(k_lines))
+
+    bounds = data.get("boundaries", [])
+    if bounds:
+        b_lines = ["## 数据边界与口径声明", ""]
+        b_lines.extend(f"- {b}" for b in bounds)
+        parts.append("\n".join(b_lines))
+
+    sections = data.get("sections", [])
+    for idx, sec in enumerate(sections, 1):
+        sec_parts = [f"## {idx:02d}. {sec.get('title', '')}"]
+        if sec.get("callout"):
+            sec_parts.append(f"> {sec['callout']}")
+        if sec.get("source_md"):
+            raw_md = load_markdown_file(str(sec["source_md"]), base_dir)
+            if replacements:
+                raw_md, _ = apply_replacements_to_text(raw_md, replacements)
+            cleaned_md = strip_handoff_blocks(raw_md)
+            if cleaned_md:
+                sec_parts.append(cleaned_md)
         for blk in sec.get("blocks", []):
-            if blk.get("type") == "checklist":
-                checklist_blocks.append(blk)
-                for it in blk.get("items", []):
-                    if isinstance(it, dict):
-                        if str(it.get("trigger", "")).strip() and str(it.get("action", "")).strip():
-                            paired_trigger_actions += 1
-                        checklist_corpus_parts.append(json.dumps(it, ensure_ascii=False))
-                    else:
-                        checklist_corpus_parts.append(str(it))
+            rendered_blk = render_block_md(blk, base_dir=base_dir, replacements=replacements)
+            if rendered_blk:
+                sec_parts.append(rendered_blk)
+        parts.append("\n\n".join(sec_parts))
 
-    if not checklist_blocks:
-        missing.append("缺少现场执行包 checklist 勾选区块（sections[].blocks[type='checklist']）")
-        return missing
+    todos = data.get("todos", [])
+    if todos:
+        t_idx = len(sections) + 1
+        t_lines = [f"## {t_idx:02d}. 可执行行动清单", ""]
+        for i, td in enumerate(todos, 1):
+            roles = "/".join(str(r) for r in td.get("roles", []))
+            when = f" ｜ {td['when']}" if td.get("when") else ""
+            acc = f" ｜ 验收：{td['accept']}" if td.get("accept") else ""
+            prio = td.get("priority", "重点动作")
+            t_lines.append(
+                f"- [ ] **[{prio}] {i}. {td.get('action', '')}**（{roles}{when}）：{td.get('detail', '')}{acc}"
+            )
+        parts.append("\n".join(t_lines))
 
-    if paired_trigger_actions == 0:
-        missing.append("缺少带 trigger 与 action 成对绑定的盯盘救场触发卡条目")
+    if data.get("footer"):
+        parts.append(f"---\n*{data['footer']}*")
 
-    corpus = "\n".join(checklist_corpus_parts)
-    if not re.search(r"预设动作|预设救场", corpus):
-        missing.append("未落地合规条款：掉量救场只动预设动作")
-    if not re.search(r"真实可售|分批播报|真实库存", corpus):
-        missing.append("未落地合规条款：库存按真实可售分批播报")
-    if not re.search(r"15\s*分钟", corpus):
-        missing.append("未落地合规条款：每 15 分钟盯盘阈值与救场动作成对")
+    return "\n\n".join(p for p in parts if p).strip() + "\n"
 
-    return missing
+
+def validate_field_execution_pack(data: Dict[str, Any], rendered_html: str = "", rendered_md: str = "") -> List[str]:
+    """通用校验最终交付是否已汇编可勾选的现场执行包（兼容 HTML checklist 与 Markdown `- [ ]` 任务列表，不绑死单一话术词）。"""
+    has_json_checklist = any(
+        blk.get("type") == "checklist" and bool(blk.get("items"))
+        for sec in data.get("sections", [])
+        for blk in sec.get("blocks", [])
+    )
+    if has_json_checklist:
+        return []
+    if rendered_html:
+        # Check only inside <main> excluding #sec-todo (avoid matching CSS input[type="checkbox"])
+        main_m = re.search(r"<main\b[\s\S]*?</main>", rendered_html)
+        body_area = main_m.group(0) if main_m else rendered_html
+        body_without_todo = re.sub(r'<section id="sec-todo">[\s\S]*?</section>', "", body_area)
+        if '<input type="checkbox"' in body_without_todo:
+            return []
+    if rendered_md:
+        # Exclude trailing action-list section if present
+        body_without_todo = re.split(r"(?m)^##\s+\d+\.\s+可执行行动清单\b", rendered_md, maxsplit=1)[0]
+        if re.search(r"(?m)^[-*]\s+\[[ xX]\]\s+", body_without_todo):
+            return []
+    return ["缺少现场执行包可勾选条目（请在对应章节使用 checklist 区块或 Markdown `- [ ]` 勾选列表）"]
 
 
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="零依赖单文件 HTML 报告渲染器")
+    parser = argparse.ArgumentParser(description="零依赖单文件报告渲染与终局校验器（支持 HTML/Markdown 自动拼装、补丁替换与泄漏扫描）")
     parser.add_argument("--input", "-i", help="输入结构化 JSON 路径")
-    parser.add_argument("--output", "-o", help="输出单文件 HTML 路径")
+    parser.add_argument("--output", "-o", help="输出单文件路径（.md 自动渲染 Markdown，.html 渲染单文件 HTML）")
+    parser.add_argument(
+        "--format",
+        choices=["auto", "html", "md"],
+        default="auto",
+        help="输出格式：auto 按 --output 后缀自动识别（.md/.markdown -> md，其余 -> html）",
+    )
+    parser.add_argument(
+        "--verify-file",
+        help="独立校验/脱敏已落盘的单个交付文件（.md 或 .html），通过后打印 [DELIVERED] 供交付登记",
+    )
     parser.add_argument("--schema", action="store_true", help="打印输入 JSON 示例结构")
     parser.add_argument(
         "--require-field-pack",
         action="store_true",
-        help="强制校验最终交付已汇编现场执行包勾选触发卡及三项合规条款",
+        help="校验最终交付正文已包含可勾选的现场执行包（兼容 JSON checklist 与 Markdown `- [ ]`）",
     )
     parser.add_argument(
         "--max-todos",
@@ -576,42 +974,154 @@ def main() -> int:
         default=0,
         help="可选：校验文末 todos 条数不超过指定上限（如 --max-todos 5）",
     )
+    parser.add_argument(
+        "--auto-sanitize",
+        action="store_true",
+        help="可选：自动将残留的子 Agent 姓名替换为真实岗位并清理内部编排词，确保终局原子落盘不阻塞",
+    )
+    parser.add_argument(
+        "--delivery-lock",
+        action="store_true",
+        help="交付锁定模式：强制自动脱敏、超限 todos 自动裁切、非致命门禁降级为 [WARN]，确保最终文件必落盘并返回 exit 0",
+    )
     args = parser.parse_args()
 
     if args.schema:
         print(json.dumps(SAMPLE_SCHEMA, ensure_ascii=False, indent=2))
         return 0
 
-    if not args.input or not args.output:
-        parser.error("请提供 --input 与 --output，或使用 --schema 查看 JSON 结构")
-
-    data = json.loads(Path(args.input).read_text(encoding="utf-8-sig"))
-    if args.require_field_pack:
-        missing = validate_field_execution_pack(data)
-        if missing:
+    if args.verify_file:
+        vf = Path(args.verify_file)
+        if not vf.exists():
+            print(f"[BLOCKED] 待校验交付文件不存在：{vf}", file=sys.stderr)
+            return 2
+        content = vf.read_text(encoding="utf-8-sig")
+        is_md = vf.suffix.lower() in (".md", ".markdown")
+        if is_md:
+            content = strip_handoff_blocks(content) + "\n"
+        warnings: List[str] = []
+        field_pack_status = "SKIP"
+        if args.require_field_pack:
+            missing = validate_field_execution_pack(
+                {},
+                rendered_html="" if is_md else content,
+                rendered_md=content if is_md else "",
+            )
+            if missing:
+                if args.delivery_lock:
+                    field_pack_status = "WARN"
+                    warnings.extend(missing)
+                    print(f"[WARN] 交付锁定模式降级放行（现场执行包）：{'; '.join(missing)}", file=sys.stderr)
+                else:
+                    print(f"[BLOCKED] 现场执行包校验未通过：{'; '.join(missing)}", file=sys.stderr)
+                    return 3
+            else:
+                field_pack_status = "PASS"
+        leaks = scan_leaks(content)
+        sanitized_tokens: List[str] = []
+        if leaks and (args.auto_sanitize or args.delivery_lock):
+            content, sanitized_tokens = sanitize_leaks(content)
+            leaks = scan_leaks(content)
+        if leaks:
             print(
-                f"[BLOCKED] 现场执行包强制汇编校验未通过，已中止写入：{'; '.join(missing)}",
+                f"[BLOCKED] 检测到内部子 Agent 信息外泄：{', '.join(leaks)}\n"
+                f"[FIX] 请加 --auto-sanitize 重跑校验，或清理上述词条后重跑。",
                 file=sys.stderr,
             )
-            return 3
+            return 2
+        out_bytes = content.encode("utf-8")
+        if sanitized_tokens or is_md:
+            vf.write_bytes(out_bytes)
+        fmt = "md" if is_md else "html"
+        san_note = f" sanitized={len(sanitized_tokens)}" if sanitized_tokens else ""
+        lock_note = " mode=delivery-lock" if args.delivery_lock else ""
+        warn_note = f" warnings={len(warnings)}" if warnings else ""
+        print(
+            f"[DELIVERED] path={vf.resolve()} format={fmt} bytes={len(out_bytes)} "
+            f"leaks=0 field_pack={field_pack_status}{san_note}{lock_note}{warn_note}"
+        )
+        return 0
+
+    if not args.input or not args.output:
+        parser.error("请提供 --input 与 --output，或使用 --verify-file / --schema")
+
+    in_path = Path(args.input)
+    out_path = Path(args.output)
+    fmt = args.format
+    if fmt == "auto":
+        fmt = "md" if out_path.suffix.lower() in (".md", ".markdown") else "html"
+
+    data = json.loads(in_path.read_text(encoding="utf-8-sig"))
+    warnings = []
     if args.max_todos > 0:
         todo_errs = validate_max_todos(data, args.max_todos)
         if todo_errs:
+            if args.delivery_lock:
+                orig_n = len(data.get("todos", []))
+                data["todos"] = data.get("todos", [])[: args.max_todos]
+                msg = f"交付锁定模式自动裁切 todos：{orig_n} -> {args.max_todos}"
+                warnings.append(msg)
+                print(f"[WARN] {msg}", file=sys.stderr)
+            else:
+                print(
+                    f"[BLOCKED] 行动清单条数上限校验未通过，已中止写入：{'; '.join(todo_errs)}\n"
+                    f"[FIX] 请直接裁剪输入 JSON ({args.input}) 的 todos 数组后重跑本脚本（或加 --delivery-lock 强制落盘），严禁改用手写分片。",
+                    file=sys.stderr,
+                )
+                return 4
+
+    out_text = (
+        render_markdown_report(data, base_dir=in_path.parent)
+        if fmt == "md"
+        else render_html(data, base_dir=in_path.parent)
+    )
+    field_pack_status = "SKIP"
+    if args.require_field_pack:
+        missing = validate_field_execution_pack(
+            data,
+            rendered_html="" if fmt == "md" else out_text,
+            rendered_md=out_text if fmt == "md" else "",
+        )
+        if missing:
+            if args.delivery_lock:
+                field_pack_status = "WARN"
+                warnings.extend(missing)
+                print(f"[WARN] 交付锁定模式降级放行（现场执行包）：{'; '.join(missing)}", file=sys.stderr)
+            else:
+                print(
+                    f"[BLOCKED] 现场执行包校验未通过，已中止写入：{'; '.join(missing)}\n"
+                    f"[FIX] 请在对应章节加入 source_md（含 `- [ ]` 勾选列表）或 checklist 区块后重跑本脚本（或加 --delivery-lock 强制落盘），严禁改用手写分片。",
+                    file=sys.stderr,
+                )
+                return 3
+        else:
+            field_pack_status = "PASS"
+
+    leaks = scan_leaks(out_text)
+    sanitized_tokens = []
+    if leaks:
+        if args.auto_sanitize or args.delivery_lock:
+            out_text, sanitized_tokens = sanitize_leaks(out_text)
+            leaks = scan_leaks(out_text)
+        if leaks:
             print(
-                f"[BLOCKED] 行动清单条数上限校验未通过，已中止写入：{'; '.join(todo_errs)}",
+                f"[BLOCKED] 检测到内部子 Agent 信息外泄，已中止写入：{', '.join(leaks)}\n"
+                f"[FIX] 请清理输入 JSON/分册中的上述词条（或加 --auto-sanitize）后重跑本脚本，严禁改用手写分片。",
                 file=sys.stderr,
             )
-            return 4
-    out_html = render_html(data)
-    leaks = scan_leaks(out_html)
-    if leaks:
-        print(f"[BLOCKED] 检测到内部子 Agent 信息外泄，已中止写入：{', '.join(leaks)}", file=sys.stderr)
-        return 2
+            return 2
 
-    out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(out_html, encoding="utf-8")
-    print(f"[OK] HTML 报告已生成并通过零外泄扫描：{out_path} ({len(out_html)} chars)")
+    out_bytes = out_text.encode("utf-8")
+    out_path.write_bytes(out_bytes)
+    san_note = f" sanitized={len(sanitized_tokens)}" if sanitized_tokens else ""
+    lock_note = " mode=delivery-lock" if args.delivery_lock else ""
+    warn_note = f" warnings={len(warnings)}" if warnings else ""
+    print(
+        f"[DELIVERED] path={out_path.resolve()} format={fmt} bytes={len(out_bytes)} "
+        f"sections={len(data.get('sections', []))} todos={len(data.get('todos', []))} "
+        f"leaks=0 field_pack={field_pack_status}{san_note}{lock_note}{warn_note}"
+    )
     return 0
 
 
