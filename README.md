@@ -22,6 +22,12 @@
 
 ---
 
+## WorkBuddy 付费版
+
+本项目已有付费版本，可在国产办公软件 WorkBuddy 中使用：[查看 WorkBuddy 付费版](https://www.workbuddy.cn/share/asset?shareCode=0uYxQb1fHiknt3drmZ5CuM&sig=TQJesKjic1XhlU44)。付费版的功能、价格和授权范围以该版本页面及对应的授权条款为准。
+
+---
+
 ## 专家包一览（Packs）
 
 | 目录 | 版本 | 类型 | 核心能力 |
@@ -48,6 +54,7 @@ livestream-agent-skills/
 ├── my-digital-twin/                # 个人数字分身公开说明
 ├── oral-script-coach/              # 短视频口播脚本教练
 ├── video-ad-teardown/              # 广告素材跑量诊断师（含抽帧与 ASR 脚本）
+├── LICENSE                         # 个人非商业使用许可
 ├── CONTRIBUTING.md                 # 目录规范、真源映射与隐私脱敏红线
 ├── CHANGELOG.md                    # 仓库级版本变更记录
 ├── .gitattributes
@@ -98,6 +105,8 @@ python -m unittest discover -s livestream-commerce-operator/tests -v
 - **DeepSeek Harness**：对仓库与专家包的构建、检查及优化提供协助与支持。
 - **WorkBuddy（Tencent Hunyuan Hy）**：对仓库工程化、文档与脱敏检查提供优化建议，并协助修复安装文档中不存在的脚本引用。
 
-## License
+## 许可（License）
 
-作者尚未为该仓库指定开源许可证（All Rights Reserved）。使用、修改或二次分发前请先联系仓库所有者 [@likanghebei](https://github.com/likanghebei)。
+本仓库采用[个人非商业使用许可](./LICENSE)。仓库中由作者有权许可的全部内容（包括六个可安装专家包和数字分身公开说明）均仅限个人非商业使用。可在本地安装、测试和为个人使用作私下调整；不得二次分发，也不得将仓库内容或使用其生成的内容用于带货直播、代运营、付费交付等商业活动。商用须事先取得作者的单独书面授权。
+
+本许可不是开源许可证。WorkBuddy 付费版适用其单独的授权条款。
