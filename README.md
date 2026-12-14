@@ -104,6 +104,7 @@ python -m unittest discover -s livestream-commerce-operator/tests -v
 - **Google Antigravity**：协助完成仓库工程化规范、文档升级、GitHub Actions CI 与自动隐私扫描、单元测试补齐及 `v1.0.0` 版本发布。
 - **DeepSeek Harness**：对仓库与专家包的构建、检查及优化提供协助与支持。
 - **WorkBuddy（Tencent Hunyuan Hy）**：对仓库工程化、文档与脱敏检查提供优化建议，并协助修复安装文档中不存在的脚本引用。
+- **OpenAI Codex** 协助优化直播运营团队专家包的决策建议、执行步骤和效果判断标准，完善客户稿脱敏规则，并开展四维评测与版本对比。
 
 ## 许可（License）
 
