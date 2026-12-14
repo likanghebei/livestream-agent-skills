@@ -34,11 +34,11 @@
 
 覆盖平台包括抖音（千川）、视频号与微信小店（腾讯广告 / ADQ）、快手（磁力金牛）和淘宝直播。核心 ROI 测算与话术合规扫描脚本只需 Python 3.8+，仓库通过 GitHub Actions 自动执行校验与隐私扫描。
 
-### 版本与使用指南
+### 选择与安装专家包
 
-[![仓库最新正式版](https://img.shields.io/github/v/release/likanghebei/livestream-agent-skills?label=Release&color=0969da)](https://github.com/likanghebei/livestream-agent-skills/releases/latest) **[下载最新正式版](https://github.com/likanghebei/livestream-agent-skills/releases/latest)** · [更新日志](./CHANGELOG.md) · [安装指南](https://github.com/likanghebei/livestream-agent-skills/wiki/Installation-Guide) · [完整文档](https://github.com/likanghebei/livestream-agent-skills/wiki) · [维护指南](./CONTRIBUTING.md)
+六个专家包各自独立更新。请在[专家包一览](#packs)中查看每个包的版本和用途，点击目录名即可进入对应的专家包。
 
-上方版本号对应整个仓库。各专家包独立更新，安装前请核对下方「专家包一览」中的版本。只需一个专家时，安装对应目录即可。
+[安装指南](https://github.com/likanghebei/livestream-agent-skills/wiki/Installation-Guide) · [完整文档](https://github.com/likanghebei/livestream-agent-skills/wiki) · [维护指南](./CONTRIBUTING.md)
 
 ---
 
@@ -47,6 +47,8 @@
 本项目已有付费版本，可在国产办公软件 WorkBuddy 中使用：[查看 WorkBuddy 付费版](https://www.workbuddy.cn/share/asset?shareCode=0uYxQb1fHiknt3drmZ5CuM&sig=TQJesKjic1XhlU44)。付费版的功能、价格和授权范围以该版本页面及对应的授权条款为准。
 
 ---
+
+<a name="packs"></a>
 
 ## 专家包一览（Packs）
 
