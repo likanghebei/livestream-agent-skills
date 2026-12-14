@@ -24,12 +24,21 @@
 
 ### 关于作者与设计理念（About & Design Philosophy）
 
-- **一线实战背景**：现就职于上市公司旗下电商服务商（视频号河北家纺产业带服务商），深耕 **家纺、童装母婴、服饰、食品生鲜、图书教育** 等类目，著有《视频号家纺直播方法论》《电商小词典》。
-- **覆盖平台与投放**：**抖音（千川）**、**视频号 / 微信小店（腾讯广告 / ADQ）**、**快手（磁力金牛）**、**淘宝直播**。
-- **人格层与方法层解耦**：用同一套实战语料拆出两条产线——「数字分身」负责语气与判断口径，「专项专家 / 九人团队」剥离人格、沉淀为可直接落地的诊断树、阈值表、话术骨架与合规红线。
-- **工程化与纪律约束**：缺后台读数一律标「待补」不虚构；核心 ROI 测算与话术合规扫描脚本均基于 Python 3.8+ 零外部依赖，并接入全仓 CI 自动校验与隐私防泄露扫描。
+我叫李康，现就职于上市公司旗下的电商服务商，参与视频号河北家纺产业带服务。做直播运营的这些年，我接触过家纺、童装母婴、服饰、食品生鲜和图书教育等类目，也把一线经验整理成了《视频号家纺直播方法论》和《电商小词典》。
 
-**快捷入口**：[📖 完整文档（Wiki）](https://github.com/likanghebei/livestream-agent-skills/wiki) · [🚀 最新版本（v1.3.0）](https://github.com/likanghebei/livestream-agent-skills/releases/tag/v1.3.0) · [🧭 安装指南](https://github.com/likanghebei/livestream-agent-skills/wiki/Installation-Guide) · [🤝 维护与真源规范](./CONTRIBUTING.md)
+**我希望这套工具能帮运营团队判断，下一场直播最值得改什么。** 比如成交下滑时，先对照进房、停留、商品点击和成交数据，找出问题出在哪一步，再决定优先调整投放、货盘还是话术。缺少关键数据时，专家会标明「待补」，说明还需要看哪些后台指标。
+
+- **九人直播运营团队**适合整场诊断和复盘，由主管汇总八个岗位的分析，给出行动优先级。
+- **五个独立专家包**可以按任务选用，分别负责直播操盘、话术策划、违规复盘、口播脚本和广告素材诊断。
+- **个人数字分身**记录我的表达习惯和判断方式。仓库仅公开设计思路和工作流程，不含私人对话。
+
+覆盖平台包括抖音（千川）、视频号与微信小店（腾讯广告 / ADQ）、快手（磁力金牛）和淘宝直播。核心 ROI 测算与话术合规扫描脚本只需 Python 3.8+，仓库通过 GitHub Actions 自动执行校验与隐私扫描。
+
+### 版本与使用指南
+
+[![仓库最新正式版](https://img.shields.io/github/v/release/likanghebei/livestream-agent-skills?label=Release&color=0969da)](https://github.com/likanghebei/livestream-agent-skills/releases/latest) **[下载最新正式版](https://github.com/likanghebei/livestream-agent-skills/releases/latest)** · [更新日志](./CHANGELOG.md) · [安装指南](https://github.com/likanghebei/livestream-agent-skills/wiki/Installation-Guide) · [完整文档](https://github.com/likanghebei/livestream-agent-skills/wiki) · [维护指南](./CONTRIBUTING.md)
+
+上方版本号对应整个仓库。各专家包独立更新，安装前请核对下方「专家包一览」中的版本。只需一个专家时，安装对应目录即可。
 
 ---
 
