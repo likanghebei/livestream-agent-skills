@@ -1,5 +1,12 @@
 # My Digital Twin（我的数字分身）
 
+> [!CAUTION]
+> **仅限个人非商业使用原版 · © 2026 李康**
+>
+> 未经事先书面授权，不得私下修改、二次开发、转载分发、重新打包供他人使用或转售。**商业使用及集成到其他产品或服务均须授权，免费集成也不例外。**
+>
+> 可按说明安装、配置和试用原版。详见[完整许可](./LICENSE) · [联系作者申请授权](https://github.com/likanghebei)
+
 这是李康的个人数字分身与电商直播操盘专家包的**公开说明**。完整语料、真实对话 few-shot、账号标识和本地导出工具没有放进这个仓库。
 
 It is a public overview of 李康's personal digital-twin and livestream-ops expert pack. The private chat corpus, real conversation few-shots, account identifiers, and local export tooling are not published here.

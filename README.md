@@ -1,5 +1,12 @@
 # livestream-agent-skills
 
+> [!CAUTION]
+> **仅限个人非商业使用原版 · © 2026 李康**
+>
+> 未经事先书面授权，不得私下修改、二次开发、转载分发、重新打包供他人使用或转售。**商业使用及集成到其他产品或服务均须授权，免费集成也不例外。**
+>
+> 可按说明安装、配置和试用原版。详见[完整许可](./LICENSE) · [联系作者申请授权](https://github.com/likanghebei)
+
 [![Validate Packs](https://github.com/likanghebei/livestream-agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/likanghebei/livestream-agent-skills/actions/workflows/ci.yml)
 ![Platforms](https://img.shields.io/badge/Platforms-抖音%20%7C%20视频号%20%7C%20快手%20%7C%20淘宝直播-blue)
 ![Packs](https://img.shields.io/badge/Expert%20Packs-6%20Installable%20%2B%201%20Overview-green)
@@ -108,6 +115,6 @@ python -m unittest discover -s livestream-commerce-operator/tests -v
 
 ## 许可（License）
 
-本仓库采用[个人非商业使用许可](./LICENSE)。仓库中由作者有权许可的全部内容（包括六个可安装专家包和数字分身公开说明）均仅限个人非商业使用。可在本地安装、测试和为个人使用作私下调整；不得二次分发，也不得将仓库内容或使用其生成的内容用于带货直播、代运营、付费交付等商业活动。商用须事先取得作者的单独书面授权。
+本仓库采用[个人非商业使用许可](./LICENSE)。仓库中由作者有权许可的全部内容（包括六个可安装专家包和数字分身公开说明）均仅限个人非商业使用。可在本地安装、配置和测试原版，未经书面授权不得私下修改或集成到其他产品中；不得二次分发，也不得将仓库内容或使用其生成的内容用于带货直播、代运营、付费交付等商业活动。商用须事先取得作者的单独书面授权。
 
 本许可不是开源许可证。WorkBuddy 付费版适用其单独的授权条款。
