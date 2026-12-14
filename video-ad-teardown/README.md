@@ -5,7 +5,11 @@
 >
 > 未经事先书面授权，不得私下修改、二次开发、转载分发、重新打包供他人使用或转售。**商业使用及集成到其他产品或服务均须授权，免费集成也不例外。**
 >
-> 可按说明安装、配置和试用原版。详见[完整许可](./LICENSE) · [联系作者申请授权](https://github.com/likanghebei)
+> 可按说明安装、配置和试用原版。详见[完整许可](./LICENSE)。
+>
+> **授权与合作 / Licensing inquiries**
+> - 中国大陆（Mainland China） · <likanghebei@Foxmail.com>
+> - 海外（International） · <likanghebei@gmail.com>
 
 一条竖版素材投出去没量，问题通常不在"创意不够好"，而在某一个具体的秒。这个专家把那一秒找出来，给到"第 X 秒把 A 换成 B"。
 

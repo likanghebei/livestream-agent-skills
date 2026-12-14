@@ -5,7 +5,11 @@
 >
 > 未经事先书面授权，不得私下修改、二次开发、转载分发、重新打包供他人使用或转售。**商业使用及集成到其他产品或服务均须授权，免费集成也不例外。**
 >
-> 可按说明安装、配置和试用原版。详见[完整许可](./LICENSE) · [联系作者申请授权](https://github.com/likanghebei)
+> 可按说明安装、配置和试用原版。详见[完整许可](./LICENSE)。
+>
+> **授权与合作 / Licensing inquiries**
+> - 中国大陆（Mainland China） · <likanghebei@Foxmail.com>
+> - 海外（International） · <likanghebei@gmail.com>
 
 面向直播电商**事后处置**的专家：接到处罚先定级，再定位到具体那句话，然后决定申诉还是认罚，最后把整改落到机制上。
 
